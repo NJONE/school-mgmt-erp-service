@@ -134,6 +134,9 @@ export class AuthenticationService {
 
   private identityFromUser(user: {
     _id: Types.ObjectId;
+    displayName: string;
+    email: string;
+    avatarUrl?: string | null;
     tenantId?: Types.ObjectId | null;
     schoolId?: Types.ObjectId | null;
     branchId?: Types.ObjectId | null;
@@ -143,6 +146,12 @@ export class AuthenticationService {
     permissions: string[];
   }): AuthenticatedIdentity {
     return {
+      id: user._id.toString(),
+      name: user.displayName,
+      email: user.email,
+      ...(user.avatarUrl != null ? { avatarUrl: user.avatarUrl } : {}),
+      roles: user.roleKeys,
+      permissions: user.permissions,
       userId: user._id,
       tenantId: user.tenantId ?? null,
       schoolId: user.schoolId ?? null,
@@ -150,7 +159,6 @@ export class AuthenticationService {
       academicSessionId: user.academicSessionId ?? null,
       isPlatformAdmin: user.isPlatformAdmin,
       roleKeys: user.roleKeys,
-      permissions: user.permissions,
     };
   }
 

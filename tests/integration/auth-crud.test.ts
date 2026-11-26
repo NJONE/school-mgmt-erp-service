@@ -51,6 +51,7 @@ beforeEach(async () => {
     email: 'admin@test.edu',
     passwordHash: await bcrypt.hash('StrongPassword123!', 4),
     displayName: 'Test Administrator',
+    avatarUrl: 'https://example.test/admin.png',
     status: 'active',
     permissions: [
       'students.create',
@@ -78,6 +79,28 @@ async function login(): Promise<void> {
 }
 
 describe('authentication and tenant-scoped CRUD', () => {
+  it('returns the login user profile in the identity', async () => {
+    const response = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'admin@test.edu', password: 'StrongPassword123!' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.identity).toMatchObject({
+      id: expect.any(String),
+      name: 'Test Administrator',
+      email: 'admin@test.edu',
+      avatarUrl: 'https://example.test/admin.png',
+      roles: ['TenantAdmin'],
+      permissions: [
+        'students.create',
+        'students.read',
+        'students.update',
+        'students.delete',
+        'users.create',
+      ],
+    });
+  });
+
   it('logs in and refreshes tokens with rotation', async () => {
     await login();
 

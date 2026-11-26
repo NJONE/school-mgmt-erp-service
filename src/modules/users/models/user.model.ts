@@ -34,6 +34,7 @@ const userSchema = new Schema(
       lowercase: true,
       maxLength: 254,
     },
+    avatarUrl: { type: String, trim: true },
     passwordHash: { type: String, required: true, select: false },
     displayName: { type: String, required: true, trim: true, maxLength: 160 },
     status: {

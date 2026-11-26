@@ -1,6 +1,12 @@
 import type { Types } from 'mongoose';
 
 export interface AuthenticatedIdentity {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  roles: string[];
+  permissions: string[];
   userId: Types.ObjectId;
   tenantId: Types.ObjectId | null;
   schoolId: Types.ObjectId | null;
@@ -8,5 +14,4 @@ export interface AuthenticatedIdentity {
   academicSessionId: Types.ObjectId | null;
   isPlatformAdmin: boolean;
   roleKeys: string[];
-  permissions: string[];
 }
