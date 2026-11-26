@@ -10,6 +10,18 @@ const app = createApp({
 });
 
 describe('metadata API', () => {
+  it('allows Swagger UI to fetch the OpenAPI document from browser origins', async () => {
+    const response = await request(app)
+      .get('/openapi.json')
+      .set('Origin', 'https://school.example.com');
+
+    expect(response.status).toBe(200);
+    expect(response.body.info.title).toBe('School Management ERP API');
+    expect(response.headers['access-control-allow-origin']).toBe(
+      'https://school.example.com',
+    );
+  });
+
   it('serves Swagger UI and the OpenAPI document', async () => {
     const docs = await request(app).get('/api-docs/');
     const spec = await request(app).get('/openapi.json');

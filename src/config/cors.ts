@@ -10,7 +10,7 @@ export function createCorsOptions(origins: string): CorsOptions {
 
   return {
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
+      if (!origin || allowedOrigins.has('*') || allowedOrigins.has(origin)) {
         callback(null, true);
         return;
       }
