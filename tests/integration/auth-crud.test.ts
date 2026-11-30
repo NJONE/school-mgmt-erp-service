@@ -79,6 +79,48 @@ async function login(): Promise<void> {
 }
 
 describe('authentication and tenant-scoped CRUD', () => {
+  it('creates and updates a class with a numeric display order', async () => {
+    const schoolId = new mongoose.Types.ObjectId('6b0c43b0eebfcd950d018050');
+    const branchId = new mongoose.Types.ObjectId('6b0c43b158fdb322240433c1');
+    await UserModel.updateOne(
+      { email: 'admin@test.edu' },
+      {
+        $set: {
+          schoolId,
+          branchId,
+          permissions: ['classes.create', 'classes.update'],
+        },
+      },
+    );
+    await login();
+
+    const created = await request(app)
+      .post('/api/v1/entities/classes')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        schoolId: schoolId.toString(),
+        branchId: branchId.toString(),
+        name: 'KG 1',
+        code: 'KG1',
+        displayOrder: '1',
+        description: 'Kindergarten class for Boys & Girls',
+        status: 'active',
+      });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    expect(created.body.data).toMatchObject({
+      schoolId: schoolId.toString(),
+      branchId: branchId.toString(),
+      displayOrder: 1,
+    });
+
+    const updated = await request(app)
+      .patch(`/api/v1/entities/classes/${created.body.data.id}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ displayOrder: '2' });
+    expect(updated.status, JSON.stringify(updated.body)).toBe(200);
+    expect(updated.body.data.displayOrder).toBe(2);
+  });
+
   it('returns the login user profile in the identity', async () => {
     const response = await request(app)
       .post('/api/v1/auth/login')

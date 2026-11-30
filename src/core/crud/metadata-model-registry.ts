@@ -133,7 +133,9 @@ export class MetadataModelRegistry {
       maxlength: field.maxLength,
       min: field.min,
       max: field.max,
-      enum: field.options?.map((option) => option.value),
+      ...(field.options && {
+        enum: field.options.map((option) => option.value),
+      }),
     } as SchemaTypeOptions<unknown>;
   }
 

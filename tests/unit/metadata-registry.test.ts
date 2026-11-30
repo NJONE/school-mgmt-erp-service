@@ -1,8 +1,40 @@
 import { describe, expect, it } from 'vitest';
+import { metadataModelRegistry } from '../../src/core/crud/metadata-model-registry.js';
 import { initialEntityMetadata } from '../../src/core/metadata/definitions/index.js';
 import { MetadataRegistryService } from '../../src/core/metadata/registry/metadata-registry.js';
 
 describe('MetadataRegistryService', () => {
+  it('validates class numeric fields without disabling existing constraints', () => {
+    const ClassModel = metadataModelRegistry.get('classes')!;
+    const payload = {
+      schoolId: '6b0c43b0eebfcd950d018050',
+      branchId: '6b0c43b158fdb322240433c1',
+      name: 'KG 1',
+      code: 'KG1',
+      displayOrder: '1',
+      description: 'Kindergarten class for Boys & Girls',
+      status: 'active',
+    };
+
+    const valid = new ClassModel(payload);
+    expect(valid.validateSync()).toBeUndefined();
+    expect(valid.get('displayOrder')).toBe(1);
+
+    const invalidOrder = new ClassModel({ ...payload, displayOrder: -1 });
+    expect(invalidOrder.validateSync()?.errors.displayOrder?.kind).toBe('min');
+
+    const missingOrder = new ClassModel({
+      ...payload,
+      displayOrder: undefined,
+    });
+    expect(missingOrder.validateSync()?.errors.displayOrder?.kind).toBe(
+      'required',
+    );
+
+    const invalidStatus = new ClassModel({ ...payload, status: 'unknown' });
+    expect(invalidStatus.validateSync()?.errors.status?.kind).toBe('enum');
+  });
+
   it('registers and validates the initial entity metadata set', () => {
     const registry = new MetadataRegistryService();
     registry.registerMany(initialEntityMetadata);
