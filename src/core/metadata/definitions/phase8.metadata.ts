@@ -97,7 +97,10 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('title', 'Title', 'text', {
       required: true,
       searchable: true,
@@ -163,7 +166,10 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('recipientId', 'Recipient', 'reference', {
       required: true,
       filterable: true,
@@ -237,7 +243,10 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('reportDefinitionId', 'Report Definition', 'reference', {
       required: true,
       filterable: true,
@@ -331,7 +340,10 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('name', 'Document Name', 'text', {
       required: true,
       searchable: true,
@@ -384,7 +396,10 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('templateId', 'Document Template', 'reference', {
       required: true,
       filterable: true,
@@ -403,7 +418,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('announcementRecipients', 'Announcement Recipient', 'communications', [
     field('id', 'Recipient ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('announcementId', 'Announcement', 'reference', { required: true, filterable: true }),
     field('recipientId', 'Recipient', 'reference', { required: true, filterable: true }),
     field('channel', 'Channel', 'select', { required: true, filterable: true, options: ['email', 'sms', 'whatsapp', 'push', 'in-app'].map((value) => ({ label: value, value })) }),
@@ -412,7 +430,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('notificationDeliveries', 'Notification Delivery', 'communications', [
     field('id', 'Delivery ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('notificationId', 'Notification', 'reference', { required: true, filterable: true }),
     field('provider', 'Provider', 'text', { required: true, searchable: true }),
     field('providerMessageId', 'Provider Message ID', 'text', { searchable: true }),
@@ -422,7 +443,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('messageThreads', 'Message Thread', 'communications', [
     field('id', 'Thread ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('subject', 'Subject', 'text', { required: true, searchable: true }),
     field('participantIds', 'Participants', 'array', { arrayConfig: { itemType: 'reference', maxItems: 500 } }),
     field('status', 'Status', 'select', { required: true, defaultValue: 'open', filterable: true, options: ['open', 'closed', 'archived'].map((value) => ({ label: value, value })) }),
@@ -430,7 +454,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('messages', 'Message', 'communications', [
     field('id', 'Message ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('threadId', 'Message Thread', 'reference', { required: true, filterable: true }),
     field('senderId', 'Sender', 'reference', { required: true, filterable: true }),
     field('body', 'Message', 'richtext', { required: true, maxLength: 20000 }),
@@ -439,7 +466,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('communicationPreferences', 'Communication Preference', 'communications', [
     field('id', 'Preference ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('recipientId', 'Recipient', 'reference', { required: true, filterable: true }),
     field('emailEnabled', 'Email Enabled', 'boolean', { defaultValue: true }),
     field('smsEnabled', 'SMS Enabled', 'boolean', { defaultValue: true }),
@@ -449,7 +479,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('documentCategories', 'Document Category', 'documents', [
     field('id', 'Category ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('name', 'Category Name', 'text', { required: true, searchable: true }),
     field('code', 'Category Code', 'text', { required: true, unique: true, searchable: true }),
     field('status', 'Status', 'select', { required: true, defaultValue: 'active', filterable: true, options: ['active', 'inactive'].map((value) => ({ label: value, value })) }),
@@ -457,7 +490,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('reportSchedules', 'Report Schedule', 'reports', [
     field('id', 'Schedule ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('reportDefinitionId', 'Report Definition', 'reference', { required: true, filterable: true }),
     field('cronExpression', 'Cron Expression', 'text', { required: true }),
     field('format', 'Format', 'select', { required: true, defaultValue: 'pdf', options: ['pdf', 'csv', 'xlsx', 'json'].map((value) => ({ label: value, value })) }),
@@ -467,7 +503,10 @@ export const phase8Metadata: EntityMetadata[] = [
   entity('exportJobs', 'Export Job', 'reports', [
     field('id', 'Export ID', 'readonly', { readonly: true, visibleInForm: false }),
     field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', { filterable: true }),
+    field('schoolId', 'School', 'reference', {
+      filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+    }),
     field('entity', 'Entity', 'text', { required: true, searchable: true }),
     field('format', 'Format', 'select', { required: true, options: ['csv', 'xlsx', 'json'].map((value) => ({ label: value, value })) }),
     field('fileUrl', 'File URL', 'file', { exportable: false }),

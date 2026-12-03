@@ -12,6 +12,8 @@ function tenantIdField() {
   return field('tenantId', 'Tenant', 'reference', {
     readonly: true,
     visibleInForm: false,
+    filterable: true,
+    lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' },
   });
 }
 
@@ -19,19 +21,39 @@ function schoolField() {
   return field('schoolId', 'School', 'reference', {
     required: true,
     filterable: true,
+    lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
   });
 }
 
 function branchField() {
-  return field('branchId', 'Branch', 'reference', { filterable: true });
+  return field('branchId', 'Branch', 'reference', {
+     filterable: true, lookup: { entity: 'branches', valueField: 'id', labelField: 'name' }
+    });
 }
 
 function academicSessionField() {
   return field('academicSessionId', 'Academic Session', 'reference', {
     required: true,
-    filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' },
+      filterable: true,
   });
 }
+
+  function classField() {
+  return field('classId', 'Class', 'reference', {
+    required: true,
+      lookup: { entity: 'classes', valueField: 'id', labelField: 'name' },
+      filterable: true,
+  });
+}
+
+ function subjectField() {
+      return field('subjectId', 'Subject', 'reference', {
+        required: true,
+        lookup: { entity: 'subjects', valueField: 'id', labelField: 'name' },
+        filterable: true,
+      });
+  }
 
 function entity(
   entity: string,
@@ -130,6 +152,7 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('branchId', 'Branch', 'reference', { filterable: true }),
     field('name', 'Period Name', 'text', { required: true, searchable: true }),
@@ -195,6 +218,7 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('branchId', 'Branch', 'reference', { filterable: true }),
     field('academicSessionId', 'Academic Session', 'reference', {
@@ -240,6 +264,7 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('branchId', 'Branch', 'reference', { filterable: true }),
     field('staffId', 'Staff', 'reference', {
@@ -274,6 +299,7 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('branchId', 'Branch', 'reference', { filterable: true }),
     field('academicSessionId', 'Academic Session', 'reference', {
@@ -316,6 +342,7 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('academicSessionId', 'Academic Session', 'reference', {
       required: true,
@@ -358,6 +385,7 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Grade Name', 'text', { required: true, searchable: true }),
     field('minimumPercentage', 'Minimum Percentage', 'percentage', {
@@ -383,14 +411,17 @@ export const phase6Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
     }),
     field('academicSessionId', 'Academic Session', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' }
     }),
     field('studentId', 'Student', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'students', valueField: 'id', labelField: 'fullName' }
     }),
     field('examId', 'Examination', 'reference', {
       required: true,
@@ -419,18 +450,18 @@ export const phase6Metadata: EntityMetadata[] = [
     branchField(),
     academicSessionField(),
     field('name', 'Subject Group Name', 'text', { required: true, searchable: true, sortable: true }),
-    field('classId', 'Class', 'reference', { required: true, filterable: true }),
+    classField(),
     field('status', 'Status', 'select', { required: true, defaultValue: 'active', filterable: true, options: ['active', 'inactive'].map((value) => ({ label: value, value })) }),
   ]),
   entity('classSubjects', 'Class Subject', 'academics', [
     commonId(), tenantIdField(), schoolField(), branchField(), academicSessionField(),
-    field('classId', 'Class', 'reference', { required: true, filterable: true }),
-    field('subjectId', 'Subject', 'reference', { required: true, filterable: true }),
+    classField(),   
+    subjectField(),    
     field('isCompulsory', 'Compulsory', 'boolean', { defaultValue: true, filterable: true }),
   ]),
   entity('sectionTeachers', 'Section Teacher', 'academics', [
     commonId(), tenantIdField(), schoolField(), branchField(), academicSessionField(),
-    field('classId', 'Class', 'reference', { required: true, filterable: true }),
+    classField(),
     field('sectionId', 'Section', 'reference', { required: true, filterable: true }),
     field('teacherId', 'Teacher', 'reference', { required: true, filterable: true }),
     field('isClassTeacher', 'Class Teacher', 'boolean', { defaultValue: false, filterable: true }),
@@ -438,8 +469,8 @@ export const phase6Metadata: EntityMetadata[] = [
   entity('teacherSubjects', 'Teacher Subject', 'academics', [
     commonId(), tenantIdField(), schoolField(), branchField(), academicSessionField(),
     field('teacherId', 'Teacher', 'reference', { required: true, filterable: true }),
-    field('subjectId', 'Subject', 'reference', { required: true, filterable: true }),
-    field('classId', 'Class', 'reference', { filterable: true }),
+    subjectField(),
+    classField(),
   ]),
   entity('teacherAssignments', 'Teacher Assignment', 'academics', [
     commonId(), tenantIdField(), schoolField(), branchField(), academicSessionField(),

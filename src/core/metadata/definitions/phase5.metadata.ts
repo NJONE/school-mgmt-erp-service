@@ -84,12 +84,14 @@ export const phase5Metadata: EntityMetadata[] = [
     field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
+      lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' }
     }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
     }),
-    field('branchId', 'Branch', 'reference', { filterable: true }),
+    field('branchId', 'Branch', 'reference', { filterable: true, lookup: { entity: 'branches', valueField: 'id', labelField: 'name' } }),
     field('name', 'Session Name', 'text', {
       required: true,
       searchable: true,
@@ -128,10 +130,12 @@ export const phase5Metadata: EntityMetadata[] = [
     field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
+      lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' }
     }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
     }),
     field('name', 'Holiday Name', 'text', { required: true, searchable: true }),
     field('date', 'Holiday Date', 'date', {
@@ -154,11 +158,12 @@ export const phase5Metadata: EntityMetadata[] = [
     }),
     field('tenantId', 'Tenant', 'reference', {
       readonly: true,
-      visibleInForm: false,
+      visibleInForm: false,      
     }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
     }),
     field('name', 'Department Name', 'text', {
       required: true,
@@ -188,6 +193,7 @@ export const phase5Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
     }),
     field('name', 'Designation Name', 'text', {
       required: true,

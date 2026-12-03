@@ -6,19 +6,32 @@ function idField(label: string) {
 }
 
 function tenantField() {
-  return field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false });
+  return field('tenantId', 'Tenant', 'reference', {
+    readonly: true, visibleInForm: false,
+    lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' },
+  });
 }
 
 function schoolField() {
-  return field('schoolId', 'School', 'reference', { required: true, filterable: true });
+  return field('schoolId', 'School', 'reference', {
+    required: true, filterable: true,
+    lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+  });
 }
 
 function branchField() {
-  return field('branchId', 'Branch', 'reference', { filterable: true });
+  return field('branchId', 'Branch', 'reference', {
+    filterable: true,
+    lookup: { entity: 'branches', valueField: 'id', labelField: 'name' },
+  });
 }
 
 function sessionField() {
-  return field('academicSessionId', 'Academic Session', 'reference', { required: true, filterable: true });
+  return field('academicSessionId', 'Academic Session', 'reference',
+    {
+      required: true, filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' },
+    });
 }
 
 function entity(
@@ -121,10 +134,12 @@ export const phase7Metadata: EntityMetadata[] = [
     field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
+      lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' },
     }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Category Name', 'text', {
       required: true,
@@ -150,10 +165,12 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('academicSessionId', 'Academic Session', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Structure Name', 'text', {
       required: true,
@@ -181,10 +198,12 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('academicSessionId', 'Academic Session', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' },
     }),
     field('studentId', 'Student', 'reference', {
       required: true,
@@ -223,10 +242,12 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('academicSessionId', 'Academic Session', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' },
     }),
     field('studentId', 'Student', 'reference', {
       required: true,
@@ -276,6 +297,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('studentId', 'Student', 'reference', {
       required: true,
@@ -306,6 +328,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Financial Year', 'text', {
       required: true,
@@ -334,6 +357,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('code', 'Account Code', 'text', {
       required: true,
@@ -360,6 +384,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('title', 'Expense Title', 'text', {
       required: true,
@@ -398,6 +423,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Structure Name', 'text', {
       required: true,
@@ -427,10 +453,12 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('academicSessionId', 'Academic Session', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'academicSessions', valueField: 'id', labelField: 'name' },
     }),
     field('period', 'Pay Period', 'text', { required: true, searchable: true }),
     field('status', 'Status', 'select', {
@@ -455,6 +483,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('staffId', 'Staff', 'reference', {
       required: true,
@@ -496,6 +525,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Category Name', 'text', {
       required: true,
@@ -515,6 +545,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('title', 'Title', 'text', {
       required: true,
@@ -544,6 +575,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('bookId', 'Book', 'reference', { required: true, filterable: true }),
     field('barcode', 'Barcode', 'text', {
@@ -572,6 +604,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('bookCopyId', 'Book Copy', 'reference', {
       required: true,
@@ -609,6 +642,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Vehicle Name', 'text', { required: true, searchable: true }),
     field('registrationNumber', 'Registration Number', 'text', {
@@ -642,6 +676,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Route Name', 'text', {
       required: true,
@@ -672,6 +707,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Category Name', 'text', {
       required: true,
@@ -691,6 +727,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Item Name', 'text', {
       required: true,
@@ -721,6 +758,7 @@ export const phase7Metadata: EntityMetadata[] = [
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('itemId', 'Inventory Item', 'reference', {
       required: true,
