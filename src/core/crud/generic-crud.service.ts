@@ -22,7 +22,7 @@ export class GenericCrudService {
     this.stripScopeAndIdentityFields(data);
     const scoped = this.applyScopeToCreate(data, context);
     const document = await model.create(scoped);
-    return this.serialize(document);
+    return this.enrichReferences(metadata, this.serialize(document));
   }
 
   async getById(
@@ -38,7 +38,9 @@ export class GenericCrudService {
         ...this.scopeFilter(context, metadata),
       })
       .lean();
-    return document ? this.serialize(document) : null;
+    return document
+      ? this.enrichReferences(metadata, this.serialize(document))
+      : null;
   }
 
   async list(
@@ -79,8 +81,10 @@ export class GenericCrudService {
         .lean(),
       model.countDocuments(filter),
     ]);
+    const data = documents.map((document) => this.serialize(document));
+    await this.enrichReferenceList(metadata, data);
     return {
-      data: documents.map((document) => this.serialize(document)),
+      data,
       meta: {
         page: parsed.page,
         pageSize: parsed.pageSize,
@@ -110,7 +114,9 @@ export class GenericCrudService {
         { new: true, runValidators: true },
       )
       .lean();
-    return document ? this.serialize(document) : null;
+    return document
+      ? this.enrichReferences(metadata, this.serialize(document))
+      : null;
   }
 
   async softDelete(
@@ -267,5 +273,91 @@ export class GenericCrudService {
     delete result.refreshToken;
     delete result.otp;
     return result;
+  }
+
+  private async enrichReferences(
+    metadata: EntityMetadata,
+    record: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    await this.enrichReferenceList(metadata, [record]);
+    return record;
+  }
+
+  private async enrichReferenceList(
+    metadata: EntityMetadata,
+    records: Record<string, unknown>[],
+  ): Promise<void> {
+    const lookups = metadata.fields.filter(
+      (field) =>
+        field.lookup &&
+        metadata.fields.some(
+          (candidate) =>
+            candidate.key === this.referenceNameKey(field.key) &&
+            candidate.type === 'readonly',
+        ) &&
+        records.some((record) => record[field.key]),
+    );
+    if (lookups.length === 0 || records.length === 0) return;
+
+    const groups = new Map<string, typeof lookups>();
+    for (const field of lookups) {
+      const entity = field.lookup!.entity;
+      const fields = groups.get(entity) ?? [];
+      fields.push(field);
+      groups.set(entity, fields);
+    }
+
+    await Promise.all(
+      [...groups.entries()].map(async ([entity, fields]) => {
+        const model = this.requireModel(entity);
+        const ids = new Set<string>();
+        for (const field of fields) {
+          for (const record of records) {
+            const value = record[field.key];
+            if (value !== undefined && value !== null) ids.add(String(value));
+          }
+        }
+        if (ids.size === 0) return;
+
+        const labelFields = [
+          ...new Set(fields.map((field) => field.lookup!.labelField)),
+        ];
+        const valueFields = [
+          ...new Set(fields.map((field) => field.lookup!.valueField)),
+        ];
+        const selectedFields = [
+          ...new Set(
+            [...labelFields, ...valueFields].filter((field) => field !== 'id'),
+          ),
+        ];
+        const references = await model
+          .find(
+            { _id: { $in: [...ids] }, deletedAt: null },
+            Object.fromEntries(selectedFields.map((field) => [field, 1])),
+          )
+          .lean();
+        const byId = new Map(
+          references.map((reference) => [
+            String(reference._id),
+            reference as Record<string, unknown>,
+          ]),
+        );
+
+        for (const record of records) {
+          for (const field of fields) {
+            const referenceId = record[field.key];
+            const reference = referenceId
+              ? byId.get(String(referenceId))
+              : undefined;
+            const nameField = this.referenceNameKey(field.key);
+            record[nameField] = reference?.[field.lookup!.labelField] ?? null;
+          }
+        }
+      }),
+    );
+  }
+
+  private referenceNameKey(referenceKey: string): string {
+    return `${referenceKey.replace(/Id$/, '')}Name`;
   }
 }

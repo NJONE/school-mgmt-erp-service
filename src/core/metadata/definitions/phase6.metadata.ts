@@ -55,11 +55,21 @@ function academicSessionField() {
       });
   }
 
+function referenceNameField(key: string, label: string) {
+  return field(key, label, 'readonly', {
+    readonly: true,
+    visibleInForm: false,
+    visibleInTable: true,
+    importable: false,
+  });
+}
+
 function entity(
   entity: string,
   title: string,
   module: string,
   fields: EntityMetadata['fields'][number][],
+  columns?: string[],
 ): EntityMetadata {
   const tableColumns = fields
     .filter((item) =>
@@ -114,20 +124,20 @@ function entity(
                 (item) =>
                   !['id', 'tenantId', 'createdAt', 'updatedAt'].includes(
                     item.key,
-                  ),
+                  ) && item.visibleInForm !== false,
               )
               .map((item) => ({ field: item.key })),
           },
         ],
       },
     ],
-    columns:
+    columns: columns ?? (
       tableColumns.length > 0
         ? tableColumns
         : fields
             .filter((item) => item.key !== 'id')
             .slice(0, 3)
-            .map((item) => item.key),
+            .map((item) => item.key)),
     filters: fields.filter((item) => item.filterable).map((item) => item.key),
     searchFields: fields
       .filter((item) => item.searchable)
@@ -454,10 +464,28 @@ export const phase6Metadata: EntityMetadata[] = [
     field('status', 'Status', 'select', { required: true, defaultValue: 'active', filterable: true, options: ['active', 'inactive'].map((value) => ({ label: value, value })) }),
   ]),
   entity('classSubjects', 'Class Subject', 'academics', [
-    commonId(), tenantIdField(), schoolField(), branchField(), academicSessionField(),
-    classField(),   
-    subjectField(),    
+    commonId(),
+    tenantIdField(),
+    referenceNameField('tenantName', 'Tenant Name'),
+    schoolField(),
+    referenceNameField('schoolName', 'School Name'),
+    branchField(),
+    referenceNameField('branchName', 'Branch Name'),
+    academicSessionField(),
+    referenceNameField('academicSessionName', 'Academic Session Name'),
+    classField(),
+    referenceNameField('className', 'Class Name'),
+    subjectField(),
+    referenceNameField('subjectName', 'Subject Name'),
     field('isCompulsory', 'Compulsory', 'boolean', { defaultValue: true, filterable: true }),
+  ], [
+    'tenantId', 'tenantName',
+    'schoolId', 'schoolName',
+    'branchId', 'branchName',
+    'academicSessionId', 'academicSessionName',
+    'classId', 'className',
+    'subjectId', 'subjectName',
+    'isCompulsory',
   ]),
   entity('sectionTeachers', 'Section Teacher', 'academics', [
     commonId(), tenantIdField(), schoolField(), branchField(), academicSessionField(),

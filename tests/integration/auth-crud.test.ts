@@ -4,6 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
+import { metadataModelRegistry } from '../../src/core/crud/metadata-model-registry.js';
 import { TenantModel } from '../../src/modules/tenants/models/tenant.model.js';
 import { UserModel } from '../../src/modules/users/models/user.model.js';
 
@@ -140,6 +141,71 @@ describe('authentication and tenant-scoped CRUD', () => {
         'students.delete',
         'users.create',
       ],
+    });
+  });
+
+  it('returns class subject reference ids and names for the UI table', async () => {
+    const schoolId = new mongoose.Types.ObjectId();
+    const branchId = new mongoose.Types.ObjectId();
+    const academicSessionId = new mongoose.Types.ObjectId();
+    const classId = new mongoose.Types.ObjectId();
+    const subjectId = new mongoose.Types.ObjectId();
+    const references = [
+      ['schools', { _id: schoolId, name: 'Greenfield School' }],
+      ['branches', { _id: branchId, name: 'Main Branch' }],
+      ['academicSessions', { _id: academicSessionId, name: '2026-2027' }],
+      ['classes', { _id: classId, name: 'Grade 5' }],
+      ['subjects', { _id: subjectId, name: 'Mathematics' }],
+    ] as const;
+    for (const [entity, document] of references) {
+      await metadataModelRegistry.get(entity)!.collection.insertOne({
+        tenantId,
+        deletedAt: null,
+        ...document,
+      });
+    }
+    await metadataModelRegistry.get('classSubjects')!.collection.insertOne({
+      tenantId,
+      schoolId,
+      branchId,
+      academicSessionId,
+      classId,
+      subjectId,
+      isCompulsory: true,
+      deletedAt: null,
+    });
+    await UserModel.updateOne(
+      { email: 'admin@test.edu' },
+      {
+        $set: {
+          schoolId,
+          branchId,
+          academicSessionId,
+          permissions: ['classSubjects.read'],
+        },
+      },
+    );
+    await login();
+
+    const response = await request(app)
+      .get('/api/v1/entities/classSubjects')
+      .set('Authorization', `Bearer ${accessToken}`);
+
+    expect(response.status, JSON.stringify(response.body)).toBe(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0]).toMatchObject({
+      tenantId: tenantId.toString(),
+      tenantName: 'Test Academy',
+      schoolId: schoolId.toString(),
+      schoolName: 'Greenfield School',
+      branchId: branchId.toString(),
+      branchName: 'Main Branch',
+      academicSessionId: academicSessionId.toString(),
+      academicSessionName: '2026-2027',
+      classId: classId.toString(),
+      className: 'Grade 5',
+      subjectId: subjectId.toString(),
+      subjectName: 'Mathematics',
     });
   });
 

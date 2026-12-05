@@ -85,6 +85,44 @@ describe('MetadataRegistryService', () => {
     }
   });
 
+  it('exposes class subject reference ids and names in table metadata', () => {
+    const metadata = initialEntityMetadata.find(
+      ({ entityCode }) => entityCode === 'classSubjects',
+    )!;
+    const columns = metadata.tableLayout.columns.map(({ field }) => field);
+
+    expect(columns).toEqual(
+      expect.arrayContaining([
+        'tenantId',
+        'tenantName',
+        'schoolId',
+        'schoolName',
+        'branchId',
+        'branchName',
+        'academicSessionId',
+        'academicSessionName',
+        'classId',
+        'className',
+        'subjectId',
+        'subjectName',
+      ]),
+    );
+    for (const fieldKey of [
+      'tenantName',
+      'schoolName',
+      'branchName',
+      'academicSessionName',
+      'className',
+      'subjectName',
+    ]) {
+      expect(metadata.fields.find(({ key }) => key === fieldKey)).toMatchObject({
+        readonly: true,
+        visibleInForm: false,
+        visibleInTable: true,
+      });
+    }
+  });
+
   it('registers the Phase 7 fees, finance, payroll, library, transport, and inventory entities', () => {
     const registry = new MetadataRegistryService();
     registry.registerMany(initialEntityMetadata);
