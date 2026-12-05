@@ -72,9 +72,15 @@ export const studentMetadata = baseEntity({
     }),
     field('fullName', 'Full Name', 'computed', {
       required: true,
-      searchable: true,
-      sortable: true,
       readonly: true,
+      importable: false,
+      computedConfig: {
+        operation: 'concat',
+        fields: ['firstName', 'middleName', 'lastName'],
+        separator: ' ',
+        trim: true,
+        skipEmpty: true,
+      },
     }),
     field('dateOfBirth', 'Date of Birth', 'date', {
       required: true,
@@ -383,7 +389,6 @@ export const studentMetadata = baseEntity({
     'firstName',
     'middleName',
     'lastName',
-    'fullName',
     'mobileNumber',
   ],
   displayField: 'fullName',

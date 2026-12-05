@@ -38,8 +38,15 @@ export const parentMetadata = baseEntity({
     }),
     field('fullName', 'Full Name', 'computed', {
       required: true,
-      searchable: true,
       readonly: true,
+      importable: false,
+      computedConfig: {
+        operation: 'concat',
+        fields: ['firstName', 'lastName'],
+        separator: ' ',
+        trim: true,
+        skipEmpty: true,
+      },
     }),
     field('relationship', 'Relationship to Student', 'select', {
       required: true,
@@ -154,6 +161,6 @@ export const parentMetadata = baseEntity({
     'isPrimaryContact',
   ],
   filters: ['relationship', 'isPrimaryContact', 'portalAccessEnabled'],
-  searchFields: ['firstName', 'lastName', 'fullName', 'email', 'mobileNumber'],
+  searchFields: ['firstName', 'lastName', 'email', 'mobileNumber'],
   displayField: 'fullName',
 });

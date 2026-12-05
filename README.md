@@ -23,6 +23,20 @@ process is responding; `GET /ready` reports readiness after the database
 connection is established. Initial metadata endpoints are under
 `/api/v1/metadata`.
 
+### Computed fields
+
+Entity metadata exposes `computedConfig` for computed fields. For the `concat`
+operation, read `fields` in order, treat null or missing values as empty strings,
+trim each value when `trim` is true, omit empty values when `skipEmpty` is true,
+and join the remaining values with `separator`. Recompute when a source field
+changes. Student and staff names include the optional middle name; parent names
+use first and last names.
+
+Computed values are read-only and are not stored or returned by the CRUD API.
+Clients must derive them for forms, tables, and lookup labels, and include all
+source fields when using a `fields` projection. Server-side search and sorting
+do not operate on computed values; name searches use the individual name fields.
+
 Interactive API documentation is available at
 [`http://localhost:3000/api-docs`](http://localhost:3000/api-docs), with the
 OpenAPI document at `http://localhost:3000/openapi.json`. Use **Authorize** in

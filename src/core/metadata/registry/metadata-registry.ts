@@ -222,6 +222,19 @@ export class MetadataRegistryService {
         errors.push(`filter layout references unknown field "${filter.field}"`);
     }
     for (const field of fields) {
+      if (field.type === 'computed' && !field.computedConfig) {
+        errors.push(`${field.key}: computed field requires computedConfig`);
+      }
+      if (field.computedConfig && field.type !== 'computed') {
+        errors.push(`${field.key}: computedConfig requires a computed field`);
+      }
+      for (const source of field.computedConfig?.fields ?? []) {
+        if (!fieldKeys.has(source) || source === field.key) {
+          errors.push(
+            `${field.key}: computed field references invalid source field "${source}"`,
+          );
+        }
+      }
       if (
         field.lookup &&
         field.lookup.entity === metadata.entityCode &&

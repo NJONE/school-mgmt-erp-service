@@ -97,6 +97,35 @@ describe('metadata API', () => {
     ]);
   });
 
+  it.each([
+    ['students', ['firstName', 'middleName', 'lastName']],
+    ['staff', ['firstName', 'middleName', 'lastName']],
+    ['parents', ['firstName', 'lastName']],
+  ])('exposes the %s computed name recipe', async (entity, fields) => {
+    const response = await request(app).get(`/api/v1/metadata/${entity}`);
+    const fullName = response.body.data.fields.find(
+      ({ key }: { key: string }) => key === 'fullName',
+    );
+
+    expect(response.status).toBe(200);
+    expect(fullName).toMatchObject({
+      type: 'computed',
+      readonly: true,
+      importable: false,
+      searchable: false,
+      sortable: false,
+      computedConfig: {
+        operation: 'concat',
+        fields,
+        separator: ' ',
+        trim: true,
+        skipEmpty: true,
+      },
+    });
+    expect(response.body.data.import.templateFields).not.toContain('fullName');
+    expect(response.body.data.searchFields).not.toContain('fullName');
+  });
+
   it('returns the registered modules and a clear 404 for unknown entities', async () => {
     const modules = await request(app).get('/api/v1/metadata/modules');
     const missing = await request(app).get('/api/v1/metadata/notRegistered');

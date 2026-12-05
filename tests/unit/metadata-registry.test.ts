@@ -182,6 +182,40 @@ describe('MetadataRegistryService', () => {
     );
   });
 
+  it('rejects missing and invalid computed field configurations', () => {
+    const student = structuredClone(
+      initialEntityMetadata.find(({ entityCode }) => entityCode === 'students')!,
+    );
+    const fullName = student.fields.find(({ key }) => key === 'fullName')!;
+    const config = fullName.computedConfig!;
+
+    delete fullName.computedConfig;
+    expect(() => new MetadataRegistryService().register(student)).toThrow(
+      'computed field requires computedConfig',
+    );
+
+    fullName.computedConfig = { ...config, fields: ['missing'] };
+    expect(() => new MetadataRegistryService().register(student)).toThrow(
+      'computed field references invalid source field "missing"',
+    );
+
+    fullName.computedConfig = { ...config, fields: ['fullName'] };
+    expect(() => new MetadataRegistryService().register(student)).toThrow(
+      'computed field references invalid source field "fullName"',
+    );
+
+    fullName.computedConfig = { ...config, fields: [] };
+    expect(() => new MetadataRegistryService().register(student)).toThrow(
+      'Invalid metadata',
+    );
+
+    fullName.type = 'text';
+    fullName.computedConfig = config;
+    expect(() => new MetadataRegistryService().register(student)).toThrow(
+      'computedConfig requires a computed field',
+    );
+  });
+
   it('rejects lookups whose display or value fields are absent from the target entity', () => {
     const metadata = structuredClone(initialEntityMetadata);
     const students = metadata.find(

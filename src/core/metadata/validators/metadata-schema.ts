@@ -62,6 +62,15 @@ const fieldSchema: z.ZodType = z.lazy(() =>
     scale: z.number().int().nonnegative().optional(),
     pattern: z.string().optional(),
     options: z.array(fieldOptionSchema).optional(),
+    computedConfig: z
+      .object({
+        operation: z.literal('concat'),
+        fields: z.array(z.string().min(1)).min(1),
+        separator: z.string(),
+        trim: z.boolean(),
+        skipEmpty: z.boolean(),
+      })
+      .optional(),
     lookup: lookupSchema.optional(),
     validators: z.array(validationSchema).optional(),
     permission: z.string().optional(),

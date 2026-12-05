@@ -73,6 +73,14 @@ export interface ArrayConfig {
   maxItems?: number;
 }
 
+export interface ComputedConfig {
+  operation: 'concat';
+  fields: string[];
+  separator: string;
+  trim: boolean;
+  skipEmpty: boolean;
+}
+
 export interface FieldMetadata {
   key: string;
   label: string;
@@ -105,6 +113,7 @@ export interface FieldMetadata {
   scale?: number;
   pattern?: string;
   options?: FieldOption[];
+  computedConfig?: ComputedConfig;
   lookup?: LookupMetadata;
   validators?: ValidationMetadata[];
   permission?: string;
