@@ -102,7 +102,7 @@ export const staffMetadata = baseEntity({
       maxLength: 120,
     }),
     field('reportsToStaffId', 'Reports To', 'reference', {
-      lookup: { entity: 'staff', valueField: 'id', labelField: 'fullName' },
+      lookup: { entity: 'staff', valueField: 'id', labelField: 'firstName' },
     }),
     field('address', 'Address', 'address', { maxLength: 500 }),
     field('status', 'Employment Status', 'select', {
@@ -182,7 +182,9 @@ export const staffMetadata = baseEntity({
   ],
   columns: [
     'employeeNumber',
-    'fullName',
+    'firstName',
+    'middleName',
+    'lastName',
     'designation',
     'department',
     'mobileNumber',

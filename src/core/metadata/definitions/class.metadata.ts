@@ -96,7 +96,7 @@ export const classMetadata = baseEntity({
       ],
     },
   ],
-  columns: ['displayOrder', 'name', 'code', 'branchId', 'status'],
+  columns: ['displayOrder', 'name', 'code', 'branchName', 'status'],
   filters: ['branchId', 'status'],
   searchFields: ['name', 'code'],
   displayField: 'name',

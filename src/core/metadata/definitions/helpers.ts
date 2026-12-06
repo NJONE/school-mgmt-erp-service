@@ -27,6 +27,125 @@ export function field(
   };
 }
 
+const referenceLookups = {
+  tenantId: ['tenants', 'name'],
+  schoolId: ['schools', 'name'],
+  branchId: ['branches', 'name'],
+  academicSessionId: ['academicSessions', 'name'],
+  classId: ['classes', 'name'],
+  classTeacherId: ['staff', 'fullName'],
+  studentId: ['students', 'fullName'],
+  staffId: ['staff', 'fullName'],
+  teacherId: ['staff', 'fullName'],
+  reportsToStaffId: ['staff', 'fullName'],
+  assignedToStaffId: ['staff', 'fullName'],
+  sectionId: ['sections', 'name'],
+  subjectId: ['subjects', 'name'],
+  periodId: ['periods', 'name'],
+  examId: ['examinations', 'name'],
+  primaryGuardianId: ['parents', 'fullName'],
+  emergencyContactId: ['parents', 'fullName'],
+  assignmentId: ['assignments', 'title'],
+  attendanceId: ['studentAttendance', 'status'],
+  leaveTypeId: ['leaveTypes', 'name'],
+  publishedBy: ['users', 'displayName'],
+  paymentId: ['feePayments', 'referenceNumber'],
+  payrollRunId: ['payrollRuns', 'period'],
+  bookId: ['books', 'title'],
+  bookCopyId: ['bookCopies', 'barcode'],
+  memberId: ['libraryMembers', 'membershipNumber'],
+  vehicleId: ['vehicles', 'name'],
+  itemId: ['inventoryItems', 'name'],
+  structureId: ['feeStructures', 'name'],
+  categoryId: ['feeCategories', 'name'],
+  studentFeeId: ['studentFees', 'id'],
+  financialYearId: ['financialYears', 'name'],
+  journalEntryId: ['journalEntries', 'entryNumber'],
+  accountId: ['accounts', 'code'],
+  bankAccountId: ['bankAccounts', 'name'],
+  payrollEntryId: ['payrollEntries', 'id'],
+  bookIssueId: ['bookIssues', 'id'],
+  routeId: ['transportRoutes', 'name'],
+  transportRouteId: ['transportRoutes', 'name'],
+  stopId: ['transportStops', 'name'],
+  transportStopId: ['transportStops', 'name'],
+  scholarshipId: ['scholarships', 'name'],
+  discountId: ['feeDiscounts', 'name'],
+  supplierId: ['suppliers', 'name'],
+  purchaseOrderId: ['purchaseOrders', 'orderNumber'],
+  inventoryItemId: ['inventoryItems', 'name'],
+  assetCategoryId: ['assetCategories', 'name'],
+  assetId: ['assets', 'name'],
+  recipientId: ['users', 'displayName'],
+  reportDefinitionId: ['reportDefinitions', 'name'],
+  planId: ['subscriptionPlans', 'name'],
+  templateId: ['documentTemplates', 'name'],
+  announcementId: ['announcements', 'title'],
+  notificationId: ['notifications', 'id'],
+  threadId: ['messageThreads', 'subject'],
+  senderId: ['users', 'displayName'],
+  subscriptionId: ['subscriptions', 'id'],
+  invoiceId: ['subscriptionInvoices', 'invoiceNumber'],
+} as const satisfies Record<string, readonly [string, string]>;
+
+const contextualReferenceLookups = {
+  'incomeTransactions.categoryId': ['incomeCategories', 'name'],
+} as const satisfies Record<string, readonly [string, string]>;
+
+export function referenceNameField(key: string, label: string): FieldMetadata {
+  return field(key, label, 'readonly', {
+    readonly: true,
+    visibleInForm: false,
+    visibleInTable: true,
+    importable: false,
+  });
+}
+
+function referenceNameKey(key: string): string {
+  return key.endsWith('Id') ? `${key.slice(0, -2)}Name` : `${key}Name`;
+}
+
+export function resolveReferenceFields(
+  entity: string,
+  fields: FieldMetadata[],
+): FieldMetadata[] {
+  const resolved: FieldMetadata[] = [];
+  const existingKeys = new Set(fields.map((item) => item.key));
+
+  for (const originalField of fields) {
+    if (originalField.type !== 'reference') {
+      resolved.push(originalField);
+      continue;
+    }
+
+    const lookupDefinition =
+      contextualReferenceLookups[
+        `${entity}.${originalField.key}` as keyof typeof contextualReferenceLookups
+      ] ?? referenceLookups[originalField.key as keyof typeof referenceLookups];
+    const lookup =
+      originalField.lookup ??
+      (lookupDefinition
+        ? {
+            entity: lookupDefinition[0],
+            valueField: 'id',
+            labelField: lookupDefinition[1],
+          }
+        : undefined);
+    resolved.push({
+      ...originalField,
+      ...(lookup ? { lookup } : {}),
+    });
+
+    const nameKey = referenceNameKey(originalField.key);
+    if (!existingKeys.has(nameKey)) {
+      resolved.push(referenceNameField(nameKey, `${originalField.label} Name`));
+      existingKeys.add(nameKey);
+    }
+  }
+
+  return resolved;
+}
+
 export function baseEntity(input: {
   entity: string;
   title: string;
@@ -50,6 +169,7 @@ export function baseEntity(input: {
   permissions?: EntityPermissionMetadata[];
 }): EntityMetadata {
   const code = input.entity;
+  const resolvedFields = resolveReferenceFields(code, input.fields);
   const scope = {
     tenantScoped: true,
     schoolScoped: false,
@@ -76,7 +196,7 @@ export function baseEntity(input: {
     branchScoped: scope.branchScoped,
     academicSessionScoped: scope.academicSessionScoped,
     entityType: input.entityType ?? 'master',
-    fields: input.fields,
+    fields: resolvedFields,
     relationships: input.relationships ?? [],
     permissions: input.permissions ?? [
       { action: 'create', permission: `${code}.create` },
@@ -106,7 +226,7 @@ export function baseEntity(input: {
     audit: { enabled: true, trackChanges: true },
     import: {
       enabled: true,
-      templateFields: input.fields
+      templateFields: resolvedFields
         .filter((item) => item.importable)
         .map((item) => item.key),
     },
@@ -118,11 +238,11 @@ export function baseEntity(input: {
     },
     displayField:
       input.displayField ??
-      input.fields.find((item) => item.type === 'text')?.key ??
+      resolvedFields.find((item) => item.type === 'text')?.key ??
       'id',
     searchFields: input.searchFields ?? [],
     defaultSort: {
-      field: input.fields.find((item) => item.sortable)?.key ?? 'id',
+      field: resolvedFields.find((item) => item.sortable)?.key ?? 'id',
       order: 'asc',
     },
     defaultPageSize: 20,

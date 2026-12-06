@@ -69,7 +69,9 @@ describe('MetadataRegistryService', () => {
     const registry = new MetadataRegistryService();
     registry.registerMany(initialEntityMetadata);
 
-    const entityCodes = registry.listEntities().map(({ entityCode }) => entityCode);
+    const entityCodes = registry
+      .listEntities()
+      .map(({ entityCode }) => entityCode);
     for (const entityCode of [
       'studentAttendance',
       'staffAttendance',
@@ -115,11 +117,35 @@ describe('MetadataRegistryService', () => {
       'className',
       'subjectName',
     ]) {
-      expect(metadata.fields.find(({ key }) => key === fieldKey)).toMatchObject({
-        readonly: true,
-        visibleInForm: false,
-        visibleInTable: true,
-      });
+      expect(metadata.fields.find(({ key }) => key === fieldKey)).toMatchObject(
+        {
+          readonly: true,
+          visibleInForm: false,
+          visibleInTable: true,
+        },
+      );
+    }
+  });
+
+  it('adds reference name fields across the entity catalog', () => {
+    for (const metadata of initialEntityMetadata) {
+      for (const reference of metadata.fields.filter(
+        ({ type }) => type === 'reference',
+      )) {
+        const nameKey = reference.key.endsWith('Id')
+          ? `${reference.key.slice(0, -2)}Name`
+          : `${reference.key}Name`;
+
+        expect(
+          metadata.fields.find(({ key }) => key === nameKey),
+          `${metadata.entityCode}.${reference.key}`,
+        ).toMatchObject({
+          readonly: true,
+          visibleInForm: false,
+          visibleInTable: true,
+          importable: false,
+        });
+      }
     }
   });
 
@@ -222,7 +248,9 @@ describe('MetadataRegistryService', () => {
 
   it('rejects missing and invalid computed field configurations', () => {
     const student = structuredClone(
-      initialEntityMetadata.find(({ entityCode }) => entityCode === 'students')!,
+      initialEntityMetadata.find(
+        ({ entityCode }) => entityCode === 'students',
+      )!,
     );
     const fullName = student.fields.find(({ key }) => key === 'fullName')!;
     const config = fullName.computedConfig!;

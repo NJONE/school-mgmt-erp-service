@@ -1,121 +1,7 @@
 import { baseEntity, field } from './helpers.js';
 import type { EntityMetadata } from '../interfaces/metadata.js';
 
-type Phase6Field = EntityMetadata['fields'][number];
-
-const referenceLookups = {
-  tenantId: {
-    entity: 'tenants',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  schoolId: {
-    entity: 'schools',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  branchId: {
-    entity: 'branches',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  academicSessionId: {
-    entity: 'academicSessions',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  studentId: {
-    entity: 'students',
-    valueField: 'id',
-    labelField: 'fullName',
-  },
-  staffId: {
-    entity: 'staff',
-    valueField: 'id',
-    labelField: 'fullName',
-  },
-  teacherId: {
-    entity: 'staff',
-    valueField: 'id',
-    labelField: 'fullName',
-  },
-  classId: {
-    entity: 'classes',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  sectionId: {
-    entity: 'sections',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  subjectId: {
-    entity: 'subjects',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  periodId: {
-    entity: 'periods',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  examId: {
-    entity: 'examinations',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  assignmentId: {
-    entity: 'assignments',
-    valueField: 'id',
-    labelField: 'title',
-  },
-  attendanceId: {
-    entity: 'studentAttendance',
-    valueField: 'id',
-    labelField: 'status',
-  },
-  leaveTypeId: {
-    entity: 'leaveTypes',
-    valueField: 'id',
-    labelField: 'name',
-  },
-  publishedBy: {
-    entity: 'users',
-    valueField: 'id',
-    labelField: 'displayName',
-  },
-} satisfies Record<string, NonNullable<Phase6Field['lookup']>>;
-
-function referenceFields(fields: Phase6Field[]): Phase6Field[] {
-  const resolvedFields = [...fields];
-  const existingKeys = new Set(fields.map((item) => item.key));
-
-  for (const originalField of fields) {
-    if (originalField.type !== 'reference') continue;
-
-    const lookup =
-      originalField.lookup ??
-      referenceLookups[originalField.key as keyof typeof referenceLookups];
-    if (!lookup) {
-      throw new Error(
-        `Missing lookup configuration for reference field "${originalField.key}"`,
-      );
-    }
-
-    const fieldIndex = resolvedFields.indexOf(originalField);
-    resolvedFields[fieldIndex] = { ...originalField, lookup };
-
-    const nameKey = `${originalField.key.replace(/Id$/, '')}Name`;
-    if (!existingKeys.has(nameKey)) {
-      resolvedFields.push(
-        referenceNameField(nameKey, `${originalField.label} Name`),
-      );
-      existingKeys.add(nameKey);
-    }
-  }
-
-  return resolvedFields;
-}
+export { referenceNameField } from './helpers.js';
 
 export function commonId() {
   return field('id', 'Record ID', 'readonly', {
@@ -176,15 +62,6 @@ export function subjectField() {
   });
 }
 
-export function referenceNameField(key: string, label: string) {
-  return field(key, label, 'readonly', {
-    readonly: true,
-    visibleInForm: false,
-    visibleInTable: true,
-    importable: false,
-  });
-}
-
 export function definePhase6Entity(
   entity: string,
   title: string,
@@ -192,8 +69,7 @@ export function definePhase6Entity(
   fields: EntityMetadata['fields'][number][],
   columns?: string[],
 ): EntityMetadata {
-  const resolvedFields = referenceFields(fields);
-  const tableColumns = resolvedFields
+  const tableColumns = fields
     .filter((item) =>
       [
         'code',
@@ -216,7 +92,7 @@ export function definePhase6Entity(
     .map((item) => item.key);
   if (tableColumns.length === 0) {
     tableColumns.push(
-      ...resolvedFields
+      ...fields
         .slice(4, 7)
         .map((item) => item.key)
         .filter((key) => key !== 'id'),
@@ -233,7 +109,7 @@ export function definePhase6Entity(
       branchScoped: true,
       academicSessionScoped: true,
     },
-    fields: resolvedFields,
+    fields,
     tabs: [
       {
         title: 'Details',
@@ -241,7 +117,7 @@ export function definePhase6Entity(
           {
             title: 'Record',
             columns: 2,
-            fields: resolvedFields
+            fields: fields
               .filter(
                 (item) =>
                   !['id', 'tenantId', 'createdAt', 'updatedAt'].includes(
@@ -257,19 +133,17 @@ export function definePhase6Entity(
       columns ??
       (tableColumns.length > 0
         ? tableColumns
-        : resolvedFields
+        : fields
             .filter((item) => item.key !== 'id')
             .slice(0, 3)
             .map((item) => item.key)),
-    filters: resolvedFields
-      .filter((item) => item.filterable)
-      .map((item) => item.key),
-    searchFields: resolvedFields
+    filters: fields.filter((item) => item.filterable).map((item) => item.key),
+    searchFields: fields
       .filter((item) => item.searchable)
       .map((item) => item.key),
     displayField:
-      resolvedFields.find((item) => item.searchable)?.key ??
-      resolvedFields.find((item) => item.key !== 'id')?.key ??
+      fields.find((item) => item.searchable)?.key ??
+      fields.find((item) => item.key !== 'id')?.key ??
       'id',
   });
 }
