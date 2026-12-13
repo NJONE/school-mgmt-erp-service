@@ -98,6 +98,7 @@ describe('MetadataRegistryService', () => {
     for (const field of teacherReferences) {
       expect(field.lookup).toMatchObject({
         entity: 'staff',
+        labelField: 'fullName',
         filters: { designation: 'Teacher' },
       });
     }

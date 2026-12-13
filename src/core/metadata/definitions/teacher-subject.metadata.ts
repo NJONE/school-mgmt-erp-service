@@ -21,7 +21,7 @@ export const teacherSubjectMetadata = definePhase6Entity(
     field('teacherId', 'Teacher', 'reference', {
       required: true,
       filterable: true,
-      lookup: { entity: 'staff', valueField: 'id', labelField: 'firstName' },
+      lookup: { entity: 'staff', valueField: 'id', labelField: 'fullName' },
     }),
     subjectField(),
     classField(),

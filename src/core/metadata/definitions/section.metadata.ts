@@ -56,7 +56,7 @@ export const sectionMetadata = baseEntity({
     }),
     field('roomNumber', 'Room Number', 'text', { maxLength: 30 }),
     field('classTeacherId', 'Class Teacher', 'reference', {
-      lookup: { entity: 'staff', valueField: 'id', labelField: 'firstName' },
+      lookup: { entity: 'staff', valueField: 'id', labelField: 'fullName' },
       filterable: true,
     }),
     field('status', 'Status', 'select', {

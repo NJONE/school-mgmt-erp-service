@@ -32,10 +32,11 @@ and join the remaining values with `separator`. Recompute when a source field
 changes. Student and staff names include the optional middle name; parent names
 use first and last names.
 
-Computed values are read-only and are not stored or returned by the CRUD API.
-Clients must derive them for forms, tables, and lookup labels, and include all
-source fields when using a `fields` projection. Server-side search and sorting
-do not operate on computed values; name searches use the individual name fields.
+Computed values are read-only and are not stored. The CRUD API calculates them
+in responses and reference labels, including when requested in a `fields`
+projection. Clients can also use the recipe to update forms as inputs change.
+Server-side search and sorting do not operate on computed values; name searches
+use the individual name fields.
 
 Interactive API documentation is available at
 [`http://localhost:3000/api-docs`](http://localhost:3000/api-docs), with the

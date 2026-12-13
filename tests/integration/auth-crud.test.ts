@@ -247,6 +247,109 @@ describe('authentication and school-scoped CRUD', () => {
     });
   });
 
+  it('returns computed names for lookup options and reference labels', async () => {
+    const teacherId = new mongoose.Types.ObjectId();
+    const otherTeacherId = new mongoose.Types.ObjectId();
+    const studentId = new mongoose.Types.ObjectId();
+    await metadataModelRegistry.get('staff')!.collection.insertMany([
+      {
+        _id: teacherId,
+        schoolId,
+        branchId,
+        firstName: '  Ada ',
+        middleName: ' M. ',
+        lastName: ' Lovelace ',
+        designation: 'Teacher',
+        deletedAt: null,
+      },
+      {
+        _id: otherTeacherId,
+        schoolId,
+        branchId,
+        firstName: 'Grace',
+        lastName: 'Hopper',
+        designation: 'Teacher',
+        deletedAt: null,
+      },
+    ]);
+    await metadataModelRegistry.get('teacherSubjects')!.collection.insertOne({
+      schoolId,
+      branchId,
+      teacherId,
+      deletedAt: null,
+    });
+    await metadataModelRegistry.get('students')!.collection.insertOne({
+      _id: studentId,
+      schoolId,
+      branchId,
+      firstName: 'Amina',
+      lastName: 'Khan',
+      deletedAt: null,
+    });
+    await metadataModelRegistry.get('scholarships')!.collection.insertOne({
+      schoolId,
+      branchId,
+      studentId,
+      deletedAt: null,
+    });
+    await UserModel.updateOne(
+      { email: 'admin@test.edu' },
+      {
+        $set: {
+          permissions: [
+            'staff.read',
+            'staff.update',
+            'teacherSubjects.read',
+            'scholarships.read',
+          ],
+        },
+      },
+    );
+    await login();
+
+    const staff = await request(app)
+      .get('/api/v1/entities/staff')
+      .query({
+        fields: 'id,fullName',
+        filters: JSON.stringify({ designation: 'Teacher' }),
+      })
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(staff.status, JSON.stringify(staff.body)).toBe(200);
+    expect(staff.body.data).toEqual(
+      expect.arrayContaining([
+        { id: teacherId.toString(), fullName: 'Ada M. Lovelace' },
+        { id: otherTeacherId.toString(), fullName: 'Grace Hopper' },
+      ]),
+    );
+
+    const teacherSubjects = await request(app)
+      .get('/api/v1/entities/teacherSubjects')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(teacherSubjects.status, JSON.stringify(teacherSubjects.body)).toBe(
+      200,
+    );
+    expect(teacherSubjects.body.data[0].teacherName).toBe('Ada M. Lovelace');
+
+    const scholarships = await request(app)
+      .get('/api/v1/entities/scholarships')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(scholarships.status, JSON.stringify(scholarships.body)).toBe(200);
+    expect(scholarships.body.data[0].studentName).toBe('Amina Khan');
+
+    const updated = await request(app)
+      .patch(`/api/v1/entities/staff/${teacherId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ firstName: 'Augusta', fullName: 'Ignored' });
+    expect(updated.status, JSON.stringify(updated.body)).toBe(200);
+    expect(updated.body.data.fullName).toBe('Augusta M. Lovelace');
+
+    const detail = await request(app)
+      .get(`/api/v1/entities/staff/${teacherId}`)
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(detail.status, JSON.stringify(detail.body)).toBe(200);
+    expect(detail.body.data.fullName).toBe('Augusta M. Lovelace');
+  });
+
   it('logs in and refreshes tokens with rotation', async () => {
     await login();
 
@@ -289,7 +392,7 @@ describe('authentication and school-scoped CRUD', () => {
         studentStatus: 'active',
       });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
-    expect(created.body.data.fullName).toBeUndefined();
+    expect(created.body.data.fullName).toBe('Amina Khan');
 
     const list = await request(app)
       .get(

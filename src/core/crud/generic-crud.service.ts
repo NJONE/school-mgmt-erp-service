@@ -1,6 +1,7 @@
 import type { FilterQuery, Model } from 'mongoose';
 import type { Types } from 'mongoose';
 import type { EntityMetadata } from '../metadata/interfaces/metadata.js';
+import { metadataRegistry } from '../metadata/registry/index.js';
 import { AppError } from '../errors/app-error.js';
 import type { SchoolContext } from '../scope/school-context.js';
 import { scopeFilter } from '../scope/scope-filter.js';
@@ -70,8 +71,11 @@ export class GenericCrudService {
     }
 
     const skip = (parsed.page - 1) * parsed.pageSize;
-    const projection = parsed.fields
-      ? Object.fromEntries(parsed.fields.map((field) => [field, 1]))
+    const projectionFields = parsed.fields?.length
+      ? this.includeComputedSources(metadata, parsed.fields)
+      : parsed.fields;
+    const projection = projectionFields
+      ? Object.fromEntries(projectionFields.map((field) => [field, 1]))
       : undefined;
     const [documents, totalRecords] = await Promise.all([
       model
@@ -83,6 +87,14 @@ export class GenericCrudService {
       model.countDocuments(filter),
     ]);
     const data = documents.map((document) => this.serialize(document));
+    for (const record of data) {
+      this.computeFields(metadata, record, parsed.fields);
+      if (parsed.fields?.length) {
+        for (const field of projectionFields ?? []) {
+          if (!parsed.fields.includes(field)) delete record[field];
+        }
+      }
+    }
     await this.enrichReferenceList(metadata, data);
     return {
       data,
@@ -272,6 +284,7 @@ export class GenericCrudService {
     metadata: EntityMetadata,
     record: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
+    this.computeFields(metadata, record);
     await this.enrichReferenceList(metadata, [record]);
     return record;
   }
@@ -303,6 +316,9 @@ export class GenericCrudService {
     await Promise.all(
       [...groups.entries()].map(async ([entity, fields]) => {
         const model = this.requireModel(entity);
+        const targetMetadata = metadataRegistry.getByEntityCode(entity);
+        if (!targetMetadata)
+          throw new AppError('Entity is not registered', 404);
         const ids = new Set<string>();
         for (const field of fields) {
           for (const record of records) {
@@ -318,17 +334,20 @@ export class GenericCrudService {
         const valueFields = [
           ...new Set(fields.map((field) => field.lookup!.valueField)),
         ];
-        const selectedFields = [
+        const selectedFields = this.includeComputedSources(targetMetadata, [
           ...new Set(
             [...labelFields, ...valueFields].filter((field) => field !== 'id'),
           ),
-        ];
+        ]);
         const references = await model
           .find(
             { _id: { $in: [...ids] }, deletedAt: null },
             Object.fromEntries(selectedFields.map((field) => [field, 1])),
           )
           .lean();
+        for (const reference of references) {
+          this.computeFields(targetMetadata, reference, labelFields);
+        }
         const byId = new Map(
           references.map((reference) => [
             String(reference._id),
@@ -348,6 +367,39 @@ export class GenericCrudService {
         }
       }),
     );
+  }
+
+  private includeComputedSources(
+    metadata: EntityMetadata,
+    fields: string[],
+  ): string[] {
+    const selected = new Set(fields);
+    for (const field of metadata.fields) {
+      if (selected.has(field.key) && field.computedConfig) {
+        for (const source of field.computedConfig.fields) selected.add(source);
+      }
+    }
+    return [...selected];
+  }
+
+  private computeFields(
+    metadata: EntityMetadata,
+    record: Record<string, unknown>,
+    selectedFields?: string[],
+  ): void {
+    for (const field of metadata.fields) {
+      const config = field.computedConfig;
+      if (!config || (selectedFields && !selectedFields.includes(field.key)))
+        continue;
+      const values = config.fields.map((key) => {
+        const value = record[key];
+        const text = value == null ? '' : String(value);
+        return config.trim ? text.trim() : text;
+      });
+      record[field.key] = (
+        config.skipEmpty ? values.filter((value) => value !== '') : values
+      ).join(config.separator);
+    }
   }
 
   private referenceNameKey(referenceKey: string): string {
