@@ -5,7 +5,7 @@ import { requirePermission } from '../core/authorization/permission-middleware.j
 import { GenericCrudService } from '../core/crud/generic-crud.service.js';
 import { AppError } from '../core/errors/app-error.js';
 import { metadataRegistry } from '../core/metadata/registry/index.js';
-import { tenantScopeMiddleware } from '../core/tenancy/tenant-scope-middleware.js';
+import { schoolScopeMiddleware } from '../core/scope/school-scope-middleware.js';
 
 export function createEntityRouter(
   config: Pick<
@@ -20,7 +20,7 @@ export function createEntityRouter(
   const authenticate = authenticationMiddleware(config);
   const crud = new GenericCrudService();
 
-  router.use(authenticate, tenantScopeMiddleware);
+  router.use(authenticate, schoolScopeMiddleware);
 
   router.get('/:entity', (request, response, next) => {
     void (async () => {
@@ -35,7 +35,7 @@ export function createEntityRouter(
           const result = await crud.list(
             metadata,
             request.query as Record<string, unknown>,
-            request.tenantContext!,
+            request.schoolContext!,
           );
           response.json({
             success: true,
@@ -60,7 +60,7 @@ export function createEntityRouter(
           const data = await crud.getById(
             metadata,
             request.params.id,
-            request.tenantContext!,
+            request.schoolContext!,
           );
           if (!data) throw new AppError('Entity record not found', 404);
           response.json({ success: true, data, message: 'Record retrieved' });
@@ -82,7 +82,7 @@ export function createEntityRouter(
           const data = await crud.create(
             metadata,
             request.body as Record<string, unknown>,
-            request.tenantContext!,
+            request.schoolContext!,
           );
           response.status(201).json({
             success: true,
@@ -108,7 +108,7 @@ export function createEntityRouter(
             metadata,
             request.params.id,
             request.body as Record<string, unknown>,
-            request.tenantContext!,
+            request.schoolContext!,
           );
           if (!data) throw new AppError('Entity record not found', 404);
           response.json({ success: true, data, message: 'Record updated' });
@@ -130,7 +130,7 @@ export function createEntityRouter(
           const deleted = await crud.softDelete(
             metadata,
             request.params.id,
-            request.tenantContext!,
+            request.schoolContext!,
           );
           if (!deleted) throw new AppError('Entity record not found', 404);
           response.json({

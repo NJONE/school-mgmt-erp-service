@@ -38,7 +38,7 @@ function simpleEntity(
     entity,
     title,
     pluralTitle: `${title}s`,
-    description: `${title} records for tenant, school, and branch operations.`,
+    description: `${title} records for school and branch operations.`,
     module,
     scopes: { schoolScoped: true, branchScoped: true },
     fields,
@@ -51,10 +51,7 @@ function simpleEntity(
             columns: 2,
             fields: fields
               .filter(
-                (item) =>
-                  !['id', 'tenantId', 'createdAt', 'updatedAt'].includes(
-                    item.key,
-                  ),
+                (item) => !['id', 'createdAt', 'updatedAt'].includes(item.key),
               )
               .map((item) => ({ field: item.key })),
           },
@@ -81,17 +78,15 @@ export const phase5Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-      lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' }
-    }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
-      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('branchId', 'Branch', 'reference', { filterable: true, lookup: { entity: 'branches', valueField: 'id', labelField: 'name' } }),
+    field('branchId', 'Branch', 'reference', {
+      filterable: true,
+      lookup: { entity: 'branches', valueField: 'id', labelField: 'name' },
+    }),
     field('name', 'Session Name', 'text', {
       required: true,
       searchable: true,
@@ -127,15 +122,10 @@ export const phase5Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-      lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' }
-    }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
-      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Holiday Name', 'text', { required: true, searchable: true }),
     field('date', 'Holiday Date', 'date', {
@@ -156,14 +146,10 @@ export const phase5Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,      
-    }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
-      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Department Name', 'text', {
       required: true,
@@ -186,14 +172,10 @@ export const phase5Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-    }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,
-      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' }
+      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('name', 'Designation Name', 'text', {
       required: true,

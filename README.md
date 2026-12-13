@@ -1,6 +1,6 @@
 # School Management ERP Service
 
-Multi-tenant school management ERP backend built with Node.js, Express,
+School and branch management ERP backend built with Node.js, Express,
 TypeScript, MongoDB/Mongoose, and Zod.
 
 ## Requirements
@@ -48,15 +48,13 @@ To run the service and MongoDB locally with Docker:
 docker compose up --build
 ```
 
-## Sample school administrator
+## Platform administrator
 
 Set these variables in `.env` with a unique, strong password before running the
 seed command:
 
 ```dotenv
-SEED_TENANT_NAME="Sample School"
-SEED_TENANT_CODE="SAMPLE"
-SEED_ADMIN_NAME="School Administrator"
+SEED_ADMIN_NAME="Platform Administrator"
 SEED_ADMIN_EMAIL="admin@example.com"
 SEED_ADMIN_PASSWORD="replace-with-a-unique-password-of-at-least-12-characters"
 ```
@@ -67,11 +65,11 @@ Then run:
 npm run seed:admin
 ```
 
-This creates or updates the sample tenant's `school-admin` role and admin
-account. The account receives the `*` permission, which grants all permissions
-checked by the API, while remaining scoped to that tenant. Re-running the
-command does not reset an existing account's password. The seed data is for
-development and should not be used as a production account configuration.
+This creates or updates the platform administrator role and account. The
+account receives the `*` permission, which grants all permissions checked by
+the API and can manage all schools. Re-running the command does not reset an
+existing account's password. The seed data is for development and should not
+be used as a production account configuration.
 
 ## Development checks
 
@@ -87,12 +85,12 @@ current service boundaries and metadata registration model. The initial API
 contract is in [openapi.yaml](./openapi.yaml).
 
 Phase 3 and the initial Phase 4 implementation are included: JWT authentication,
-refresh-token rotation, tenant-scoped identity, role/permission enforcement,
+refresh-token rotation, school-scoped identity, role/permission enforcement,
 and metadata allowlisted CRUD with pagination, search, filtering, sorting,
-soft deletion, and cross-tenant scope.
+soft deletion, and cross-school isolation.
 
 Phases 5–8 add registered metadata and secured workflow routes for student
 promotion, bulk student attendance, examination result publishing, fee
 payments, payroll processing, notification delivery queues, and document
 generation jobs. Domain records remain accessible through the generic entity
-API and are tenant/school/branch/session scoped according to their metadata.
+API and are school/branch/session scoped according to their metadata.

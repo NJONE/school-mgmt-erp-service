@@ -3,12 +3,6 @@ import { Schema, model, type InferSchemaType, type Model } from 'mongoose';
 
 const refreshTokenSchema = new Schema(
   {
-    tenantId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Tenant',
-      default: null,
-      index: true,
-    },
     userId: {
       type: Schema.Types.ObjectId,
       ref: 'User',

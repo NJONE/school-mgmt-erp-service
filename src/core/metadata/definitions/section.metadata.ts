@@ -19,12 +19,6 @@ export const sectionMetadata = baseEntity({
       visibleInForm: false,
       importable: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      required: true,
-      readonly: true,
-      visibleInForm: false,
-      importable: false,
-    }),
     field('schoolId', 'School', 'reference', {
       required: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },

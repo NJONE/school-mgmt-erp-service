@@ -170,7 +170,7 @@ paths:
   /api/v1/auth/users:
     post:
       summary: Create a user
-      description: Requires the users.create permission. Tenant and scope are derived from authenticated context.
+      description: Requires the users.create permission. School and branch scope are derived from authenticated context.
       security:
         - bearerAuth: []
       requestBody:
@@ -341,7 +341,7 @@ paths:
         '200':
           description: Promotion completed.
         '403':
-          description: Insufficient permission or tenant context.
+          description: Insufficient permission or school context.
   /api/v1/workflows/attendance/student:
     post:
       summary: Record student attendance for multiple records
@@ -553,11 +553,9 @@ components:
             type: string
         isPlatformAdmin:
           type: boolean
-        tenantId:
-          type: string
     EntityWrite:
       type: object
-      description: Entity fields are validated against the registered metadata. Tenant and scope are server controlled.
+      description: Entity fields are validated against the registered metadata. School and branch scope are server controlled.
       additionalProperties: true
     StudentPromotionRequest:
       type: object

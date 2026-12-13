@@ -5,15 +5,9 @@ import { z } from 'zod';
 import { loadEnv } from '../config/env.js';
 import { metadataModelRegistry } from '../core/crud/metadata-model-registry.js';
 import { RoleModel } from '../modules/roles/models/role.model.js';
-import { TenantModel } from '../modules/tenants/models/tenant.model.js';
 import { UserModel } from '../modules/users/models/user.model.js';
 
 const seedSchema = z.object({
-  tenant: z.object({
-    name: z.string().trim().min(1).max(200),
-    code: z.string().trim().min(1).max(30),
-    status: z.enum(['active', 'suspended', 'inactive']),
-  }),
   school: z.object({
     code: z.string().trim().min(1).max(30),
     name: z.string().trim().min(1).max(160),
@@ -60,19 +54,16 @@ const seedSchema = z.object({
 });
 
 async function seedTestSchool(): Promise<void> {
-  const fixturePath = new URL('../../scripts/seed/test-school.json', import.meta.url);
+  const fixturePath = new URL(
+    '../../scripts/seed/test-school.json',
+    import.meta.url,
+  );
   const raw = await readFile(fixturePath, 'utf8');
   const seed = seedSchema.parse(JSON.parse(raw));
   const config = loadEnv();
 
   await mongoose.connect(config.MONGODB_URI);
   try {
-    const tenant = await TenantModel.findOneAndUpdate(
-      { code: seed.tenant.code.toUpperCase() },
-      { $setOnInsert: seed.tenant },
-      { upsert: true, new: true, runValidators: true },
-    );
-
     const schoolModel = metadataModelRegistry.get('schools');
     const branchModel = metadataModelRegistry.get('branches');
     const sessionModel = metadataModelRegistry.get('academicSessions');
@@ -80,55 +71,59 @@ async function seedTestSchool(): Promise<void> {
       throw new Error('Required school metadata models are unavailable');
     }
 
-    const school = await schoolModel.findOneAndUpdate(
-      { tenantId: tenant._id, code: seed.school.code },
-      { $set: { ...seed.school, tenantId: tenant._id, deletedAt: null } },
-      { upsert: true, new: true, runValidators: true },
-    ).lean();
+    const school = await schoolModel
+      .findOneAndUpdate(
+        { code: seed.school.code },
+        { $set: { ...seed.school, deletedAt: null } },
+        { upsert: true, new: true, runValidators: true },
+      )
+      .lean();
 
-    const branch = await branchModel.findOneAndUpdate(
-      { tenantId: tenant._id, schoolId: school._id, code: seed.branch.code },
-      {
-        $set: {
-          ...seed.branch,
-          tenantId: tenant._id,
-          schoolId: school._id,
-          deletedAt: null,
+    const branch = await branchModel
+      .findOneAndUpdate(
+        { schoolId: school._id, code: seed.branch.code },
+        {
+          $set: {
+            ...seed.branch,
+            schoolId: school._id,
+            deletedAt: null,
+          },
         },
-      },
-      { upsert: true, new: true, runValidators: true },
-    ).lean();
+        { upsert: true, new: true, runValidators: true },
+      )
+      .lean();
 
-    const academicSession = await sessionModel.findOneAndUpdate(
-      { tenantId: tenant._id, schoolId: school._id, code: seed.academicSession.code },
-      {
-        $set: {
-          ...seed.academicSession,
-          tenantId: tenant._id,
-          schoolId: school._id,
-          branchId: branch._id,
-          deletedAt: null,
+    const academicSession = await sessionModel
+      .findOneAndUpdate(
+        { schoolId: school._id, code: seed.academicSession.code },
+        {
+          $set: {
+            ...seed.academicSession,
+            schoolId: school._id,
+            branchId: branch._id,
+            deletedAt: null,
+          },
         },
-      },
-      { upsert: true, new: true, runValidators: true },
-    ).lean();
+        { upsert: true, new: true, runValidators: true },
+      )
+      .lean();
 
     const role = await RoleModel.findOneAndUpdate(
-      { tenantId: tenant._id, key: seed.administrator.roleKey },
+      { schoolId: school._id, key: seed.administrator.roleKey },
       {
         $set: {
           name: seed.administrator.roleName,
           permissions: seed.administrator.permissions,
           system: true,
         },
-        $setOnInsert: { tenantId: tenant._id, key: seed.administrator.roleKey },
+        $setOnInsert: { schoolId: school._id, key: seed.administrator.roleKey },
       },
       { upsert: true, new: true, runValidators: true },
     );
 
     const passwordHash = await bcrypt.hash(seed.administrator.password, 12);
     await UserModel.findOneAndUpdate(
-      { tenantId: tenant._id, email: seed.administrator.email.toLowerCase() },
+      { schoolId: school._id, email: seed.administrator.email.toLowerCase() },
       {
         $set: {
           schoolId: school._id,
@@ -145,7 +140,7 @@ async function seedTestSchool(): Promise<void> {
           deletedAt: null,
         },
         $setOnInsert: {
-          tenantId: tenant._id,
+          schoolId: school._id,
           email: seed.administrator.email.toLowerCase(),
         },
       },

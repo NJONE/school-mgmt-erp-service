@@ -137,7 +137,6 @@ export class AuthenticationService {
     displayName: string;
     email: string;
     avatarUrl?: string | null;
-    tenantId?: Types.ObjectId | null;
     schoolId?: Types.ObjectId | null;
     branchId?: Types.ObjectId | null;
     academicSessionId?: Types.ObjectId | null;
@@ -153,7 +152,6 @@ export class AuthenticationService {
       roles: user.roleKeys,
       permissions: user.permissions,
       userId: user._id,
-      tenantId: user.tenantId ?? null,
       schoolId: user.schoolId ?? null,
       branchId: user.branchId ?? null,
       academicSessionId: user.academicSessionId ?? null,
@@ -169,7 +167,6 @@ export class AuthenticationService {
     const accessToken = jwt.sign(
       {
         sub: identity.userId.toString(),
-        tenantId: identity.tenantId?.toString(),
         schoolId: identity.schoolId?.toString(),
         branchId: identity.branchId?.toString(),
         type: 'access',
@@ -190,7 +187,6 @@ export class AuthenticationService {
 
     const expiresAt = new Date(Date.now() + this.refreshLifetimeMilliseconds());
     await RefreshTokenModel.create({
-      tenantId: identity.tenantId,
       userId: identity.userId,
       tokenHash: this.hashRefreshToken(refreshToken),
       familyId,

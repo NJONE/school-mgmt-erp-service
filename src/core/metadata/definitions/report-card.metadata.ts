@@ -2,7 +2,6 @@ import { field } from './helpers.js';
 import {
   definePhase6Entity,
   commonId,
-  tenantIdField,
   schoolField,
   branchField,
   academicSessionField,
@@ -14,7 +13,6 @@ export const reportCardMetadata = definePhase6Entity(
   'examinations',
   [
     commonId(),
-    tenantIdField(),
     schoolField(),
     branchField(),
     academicSessionField(),

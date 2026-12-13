@@ -10,10 +10,6 @@ export const resultMetadata = definePhase6Entity(
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-    }),
     field('schoolId', 'School', 'reference', {
       required: true,
       filterable: true,

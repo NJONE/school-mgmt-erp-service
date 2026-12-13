@@ -65,10 +65,7 @@ function entity(
             columns: 2,
             fields: fields
               .filter(
-                (item) =>
-                  !['id', 'tenantId', 'createdAt', 'updatedAt'].includes(
-                    item.key,
-                  ),
+                (item) => !['id', 'createdAt', 'updatedAt'].includes(item.key),
               )
               .map((item) => ({ field: item.key })),
           },
@@ -90,10 +87,6 @@ function entity(
 export const phase8Metadata: EntityMetadata[] = [
   entity('announcements', 'Announcement', 'communications', [
     field('id', 'Announcement ID', 'readonly', {
-      readonly: true,
-      visibleInForm: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
     }),
@@ -133,10 +126,6 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-    }),
     field('name', 'Template Name', 'text', {
       required: true,
       searchable: true,
@@ -159,10 +148,6 @@ export const phase8Metadata: EntityMetadata[] = [
   ]),
   entity('notifications', 'Notification', 'communications', [
     field('id', 'Notification ID', 'readonly', {
-      readonly: true,
-      visibleInForm: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
     }),
@@ -195,10 +180,6 @@ export const phase8Metadata: EntityMetadata[] = [
   ]),
   entity('reportDefinitions', 'Report Definition', 'reports', [
     field('id', 'Report ID', 'readonly', {
-      readonly: true,
-      visibleInForm: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
     }),
@@ -236,10 +217,6 @@ export const phase8Metadata: EntityMetadata[] = [
   ]),
   entity('reportExecutionLogs', 'Report Execution Log', 'reports', [
     field('id', 'Execution ID', 'readonly', {
-      readonly: true,
-      visibleInForm: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
     }),
@@ -305,10 +282,6 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      required: true,
-      filterable: true,
-    }),
     field('planId', 'Subscription Plan', 'reference', {
       required: true,
       filterable: true,
@@ -333,10 +306,6 @@ export const phase8Metadata: EntityMetadata[] = [
   ]),
   entity('documents', 'Document', 'documents', [
     field('id', 'Document ID', 'readonly', {
-      readonly: true,
-      visibleInForm: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       readonly: true,
       visibleInForm: false,
     }),
@@ -368,10 +337,6 @@ export const phase8Metadata: EntityMetadata[] = [
       readonly: true,
       visibleInForm: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-    }),
     field('name', 'Template Name', 'text', {
       required: true,
       searchable: true,
@@ -392,10 +357,6 @@ export const phase8Metadata: EntityMetadata[] = [
   ]),
   entity('documentGenerationJobs', 'Document Generation Job', 'documents', [
     field('id', 'Job ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', {
-      readonly: true,
-      visibleInForm: false,
-    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
@@ -416,136 +377,332 @@ export const phase8Metadata: EntityMetadata[] = [
     }),
   ]),
   entity('announcementRecipients', 'Announcement Recipient', 'communications', [
-    field('id', 'Recipient ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Recipient ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('announcementId', 'Announcement', 'reference', { required: true, filterable: true }),
-    field('recipientId', 'Recipient', 'reference', { required: true, filterable: true }),
-    field('channel', 'Channel', 'select', { required: true, filterable: true, options: ['email', 'sms', 'whatsapp', 'push', 'in-app'].map((value) => ({ label: value, value })) }),
-    field('status', 'Delivery Status', 'select', { required: true, defaultValue: 'pending', filterable: true, options: ['pending', 'sent', 'failed', 'read'].map((value) => ({ label: value, value })) }),
+    field('announcementId', 'Announcement', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('recipientId', 'Recipient', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('channel', 'Channel', 'select', {
+      required: true,
+      filterable: true,
+      options: ['email', 'sms', 'whatsapp', 'push', 'in-app'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
+    field('status', 'Delivery Status', 'select', {
+      required: true,
+      defaultValue: 'pending',
+      filterable: true,
+      options: ['pending', 'sent', 'failed', 'read'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
   ]),
   entity('notificationDeliveries', 'Notification Delivery', 'communications', [
-    field('id', 'Delivery ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Delivery ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('notificationId', 'Notification', 'reference', { required: true, filterable: true }),
+    field('notificationId', 'Notification', 'reference', {
+      required: true,
+      filterable: true,
+    }),
     field('provider', 'Provider', 'text', { required: true, searchable: true }),
-    field('providerMessageId', 'Provider Message ID', 'text', { searchable: true }),
-    field('sentAt', 'Sent At', 'datetime', { sortable: true, filterable: true }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'pending', filterable: true, options: ['pending', 'queued', 'sent', 'failed', 'bounced'].map((value) => ({ label: value, value })) }),
+    field('providerMessageId', 'Provider Message ID', 'text', {
+      searchable: true,
+    }),
+    field('sentAt', 'Sent At', 'datetime', {
+      sortable: true,
+      filterable: true,
+    }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'pending',
+      filterable: true,
+      options: ['pending', 'queued', 'sent', 'failed', 'bounced'].map(
+        (value) => ({ label: value, value }),
+      ),
+    }),
   ]),
   entity('messageThreads', 'Message Thread', 'communications', [
-    field('id', 'Thread ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Thread ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('subject', 'Subject', 'text', { required: true, searchable: true }),
-    field('participantIds', 'Participants', 'array', { arrayConfig: { itemType: 'reference', maxItems: 500 } }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'open', filterable: true, options: ['open', 'closed', 'archived'].map((value) => ({ label: value, value })) }),
+    field('participantIds', 'Participants', 'array', {
+      arrayConfig: { itemType: 'reference', maxItems: 500 },
+    }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'open',
+      filterable: true,
+      options: ['open', 'closed', 'archived'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
   ]),
   entity('messages', 'Message', 'communications', [
-    field('id', 'Message ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Message ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('threadId', 'Message Thread', 'reference', { required: true, filterable: true }),
-    field('senderId', 'Sender', 'reference', { required: true, filterable: true }),
+    field('threadId', 'Message Thread', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('senderId', 'Sender', 'reference', {
+      required: true,
+      filterable: true,
+    }),
     field('body', 'Message', 'richtext', { required: true, maxLength: 20000 }),
-    field('sentAt', 'Sent At', 'datetime', { required: true, sortable: true, filterable: true }),
-  ]),
-  entity('communicationPreferences', 'Communication Preference', 'communications', [
-    field('id', 'Preference ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
-    field('schoolId', 'School', 'reference', {
+    field('sentAt', 'Sent At', 'datetime', {
+      required: true,
+      sortable: true,
       filterable: true,
-      lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('recipientId', 'Recipient', 'reference', { required: true, filterable: true }),
-    field('emailEnabled', 'Email Enabled', 'boolean', { defaultValue: true }),
-    field('smsEnabled', 'SMS Enabled', 'boolean', { defaultValue: true }),
-    field('whatsappEnabled', 'WhatsApp Enabled', 'boolean', { defaultValue: true }),
-    field('pushEnabled', 'Push Enabled', 'boolean', { defaultValue: true }),
   ]),
+  entity(
+    'communicationPreferences',
+    'Communication Preference',
+    'communications',
+    [
+      field('id', 'Preference ID', 'readonly', {
+        readonly: true,
+        visibleInForm: false,
+      }),
+      field('schoolId', 'School', 'reference', {
+        filterable: true,
+        lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
+      }),
+      field('recipientId', 'Recipient', 'reference', {
+        required: true,
+        filterable: true,
+      }),
+      field('emailEnabled', 'Email Enabled', 'boolean', { defaultValue: true }),
+      field('smsEnabled', 'SMS Enabled', 'boolean', { defaultValue: true }),
+      field('whatsappEnabled', 'WhatsApp Enabled', 'boolean', {
+        defaultValue: true,
+      }),
+      field('pushEnabled', 'Push Enabled', 'boolean', { defaultValue: true }),
+    ],
+  ),
   entity('documentCategories', 'Document Category', 'documents', [
-    field('id', 'Category ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Category ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('name', 'Category Name', 'text', { required: true, searchable: true }),
-    field('code', 'Category Code', 'text', { required: true, unique: true, searchable: true }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'active', filterable: true, options: ['active', 'inactive'].map((value) => ({ label: value, value })) }),
+    field('name', 'Category Name', 'text', {
+      required: true,
+      searchable: true,
+    }),
+    field('code', 'Category Code', 'text', {
+      required: true,
+      unique: true,
+      searchable: true,
+    }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'active',
+      filterable: true,
+      options: ['active', 'inactive'].map((value) => ({ label: value, value })),
+    }),
   ]),
   entity('reportSchedules', 'Report Schedule', 'reports', [
-    field('id', 'Schedule ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Schedule ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
-    field('reportDefinitionId', 'Report Definition', 'reference', { required: true, filterable: true }),
+    field('reportDefinitionId', 'Report Definition', 'reference', {
+      required: true,
+      filterable: true,
+    }),
     field('cronExpression', 'Cron Expression', 'text', { required: true }),
-    field('format', 'Format', 'select', { required: true, defaultValue: 'pdf', options: ['pdf', 'csv', 'xlsx', 'json'].map((value) => ({ label: value, value })) }),
-    field('nextRunAt', 'Next Run At', 'datetime', { sortable: true, filterable: true }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'active', filterable: true, options: ['active', 'paused', 'disabled'].map((value) => ({ label: value, value })) }),
+    field('format', 'Format', 'select', {
+      required: true,
+      defaultValue: 'pdf',
+      options: ['pdf', 'csv', 'xlsx', 'json'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
+    field('nextRunAt', 'Next Run At', 'datetime', {
+      sortable: true,
+      filterable: true,
+    }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'active',
+      filterable: true,
+      options: ['active', 'paused', 'disabled'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
   ]),
   entity('exportJobs', 'Export Job', 'reports', [
-    field('id', 'Export ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { readonly: true, visibleInForm: false }),
+    field('id', 'Export ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
     field('schoolId', 'School', 'reference', {
       filterable: true,
       lookup: { entity: 'schools', valueField: 'id', labelField: 'name' },
     }),
     field('entity', 'Entity', 'text', { required: true, searchable: true }),
-    field('format', 'Format', 'select', { required: true, options: ['csv', 'xlsx', 'json'].map((value) => ({ label: value, value })) }),
+    field('format', 'Format', 'select', {
+      required: true,
+      options: ['csv', 'xlsx', 'json'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
     field('fileUrl', 'File URL', 'file', { exportable: false }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'queued', filterable: true, options: ['queued', 'processing', 'completed', 'failed'].map((value) => ({ label: value, value })) }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'queued',
+      filterable: true,
+      options: ['queued', 'processing', 'completed', 'failed'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
   ]),
   entity('subscriptionInvoices', 'Subscription Invoice', 'subscriptions', [
-    field('id', 'Invoice ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { required: true, filterable: true }),
-    field('subscriptionId', 'Subscription', 'reference', { required: true, filterable: true }),
-    field('invoiceNumber', 'Invoice Number', 'text', { required: true, unique: true, searchable: true }),
-    field('amount', 'Amount', 'currency', { required: true, min: 0, precision: 12, scale: 2 }),
-    field('dueDate', 'Due Date', 'date', { required: true, sortable: true, filterable: true }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'draft', filterable: true, options: ['draft', 'issued', 'paid', 'overdue', 'void'].map((value) => ({ label: value, value })) }),
+    field('id', 'Invoice ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
+    field('subscriptionId', 'Subscription', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('invoiceNumber', 'Invoice Number', 'text', {
+      required: true,
+      unique: true,
+      searchable: true,
+    }),
+    field('amount', 'Amount', 'currency', {
+      required: true,
+      min: 0,
+      precision: 12,
+      scale: 2,
+    }),
+    field('dueDate', 'Due Date', 'date', {
+      required: true,
+      sortable: true,
+      filterable: true,
+    }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'draft',
+      filterable: true,
+      options: ['draft', 'issued', 'paid', 'overdue', 'void'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
   ]),
   entity('subscriptionPayments', 'Subscription Payment', 'subscriptions', [
-    field('id', 'Payment ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { required: true, filterable: true }),
-    field('subscriptionId', 'Subscription', 'reference', { required: true, filterable: true }),
-    field('invoiceId', 'Invoice', 'reference', { required: true, filterable: true }),
-    field('amount', 'Amount', 'currency', { required: true, min: 0.01, precision: 12, scale: 2 }),
-    field('paidAt', 'Paid At', 'datetime', { required: true, sortable: true, filterable: true }),
-    field('referenceNumber', 'Reference Number', 'text', { searchable: true, unique: true }),
-    field('status', 'Status', 'select', { required: true, defaultValue: 'pending', filterable: true, options: ['pending', 'completed', 'failed', 'refunded'].map((value) => ({ label: value, value })) }),
+    field('id', 'Payment ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
+    field('subscriptionId', 'Subscription', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('invoiceId', 'Invoice', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('amount', 'Amount', 'currency', {
+      required: true,
+      min: 0.01,
+      precision: 12,
+      scale: 2,
+    }),
+    field('paidAt', 'Paid At', 'datetime', {
+      required: true,
+      sortable: true,
+      filterable: true,
+    }),
+    field('referenceNumber', 'Reference Number', 'text', {
+      searchable: true,
+      unique: true,
+    }),
+    field('status', 'Status', 'select', {
+      required: true,
+      defaultValue: 'pending',
+      filterable: true,
+      options: ['pending', 'completed', 'failed', 'refunded'].map((value) => ({
+        label: value,
+        value,
+      })),
+    }),
   ]),
   entity('subscriptionUsage', 'Subscription Usage', 'subscriptions', [
-    field('id', 'Usage ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { required: true, filterable: true }),
-    field('subscriptionId', 'Subscription', 'reference', { required: true, filterable: true }),
-    field('metric', 'Usage Metric', 'text', { required: true, searchable: true }),
-    field('quantity', 'Quantity', 'decimal', { required: true, min: 0, precision: 12, scale: 3 }),
-    field('periodStart', 'Period Start', 'date', { required: true, sortable: true, filterable: true }),
-    field('periodEnd', 'Period End', 'date', { required: true, sortable: true, filterable: true }),
-  ]),
-  entity('tenantFeatureOverrides', 'Tenant Feature Override', 'subscriptions', [
-    field('id', 'Override ID', 'readonly', { readonly: true, visibleInForm: false }),
-    field('tenantId', 'Tenant', 'reference', { required: true, filterable: true }),
-    field('featureCode', 'Feature Code', 'text', { required: true, searchable: true }),
-    field('enabled', 'Enabled', 'boolean', { required: true, defaultValue: false, filterable: true }),
-    field('effectiveDate', 'Effective Date', 'date', { required: true, sortable: true, filterable: true }),
-    field('expiryDate', 'Expiry Date', 'date', { filterable: true }),
+    field('id', 'Usage ID', 'readonly', {
+      readonly: true,
+      visibleInForm: false,
+    }),
+    field('subscriptionId', 'Subscription', 'reference', {
+      required: true,
+      filterable: true,
+    }),
+    field('metric', 'Usage Metric', 'text', {
+      required: true,
+      searchable: true,
+    }),
+    field('quantity', 'Quantity', 'decimal', {
+      required: true,
+      min: 0,
+      precision: 12,
+      scale: 3,
+    }),
+    field('periodStart', 'Period Start', 'date', {
+      required: true,
+      sortable: true,
+      filterable: true,
+    }),
+    field('periodEnd', 'Period End', 'date', {
+      required: true,
+      sortable: true,
+      filterable: true,
+    }),
   ]),
 ];

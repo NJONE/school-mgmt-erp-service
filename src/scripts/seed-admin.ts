@@ -3,12 +3,9 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { loadEnv } from '../config/env.js';
 import { RoleModel } from '../modules/roles/models/role.model.js';
-import { TenantModel } from '../modules/tenants/models/tenant.model.js';
 import { UserModel } from '../modules/users/models/user.model.js';
 
 const seedConfigSchema = z.object({
-  SEED_TENANT_NAME: z.string().trim().min(1).max(200),
-  SEED_TENANT_CODE: z.string().trim().min(1).max(30),
   SEED_ADMIN_NAME: z.string().trim().min(1).max(160),
   SEED_ADMIN_EMAIL: z.string().trim().email().max(254),
   SEED_ADMIN_PASSWORD: z.string().min(12),
@@ -27,28 +24,16 @@ async function seedAdmin(): Promise<void> {
 
   await mongoose.connect(config.MONGODB_URI);
   try {
-    const tenant = await TenantModel.findOneAndUpdate(
-      { code: seedConfig.SEED_TENANT_CODE },
-      {
-        $setOnInsert: {
-          name: seedConfig.SEED_TENANT_NAME,
-          code: seedConfig.SEED_TENANT_CODE,
-          status: 'active',
-        },
-      },
-      { upsert: true, new: true },
-    );
-
-    const roleKey = 'school-admin';
+    const roleKey = 'platform-admin';
     await RoleModel.findOneAndUpdate(
-      { tenantId: tenant._id, key: roleKey },
+      { schoolId: null, key: roleKey },
       {
         $set: {
-          name: 'School Administrator',
+          name: 'Platform Administrator',
           permissions: ['*'],
           system: true,
         },
-        $setOnInsert: { tenantId: tenant._id, key: roleKey },
+        $setOnInsert: { schoolId: null, key: roleKey },
       },
       { upsert: true, new: true },
     );
@@ -56,13 +41,17 @@ async function seedAdmin(): Promise<void> {
     const passwordHash = await bcrypt.hash(seedConfig.SEED_ADMIN_PASSWORD, 12);
     await UserModel.findOneAndUpdate(
       {
-        tenantId: tenant._id,
+        schoolId: null,
         email: seedConfig.SEED_ADMIN_EMAIL.toLowerCase(),
       },
       {
-        $set: { roleKeys: [roleKey], permissions: ['*'] },
+        $set: {
+          isPlatformAdmin: true,
+          roleKeys: [roleKey],
+          permissions: ['*'],
+        },
         $setOnInsert: {
-          tenantId: tenant._id,
+          schoolId: null,
           email: seedConfig.SEED_ADMIN_EMAIL.toLowerCase(),
           displayName: seedConfig.SEED_ADMIN_NAME,
           passwordHash,
@@ -73,7 +62,7 @@ async function seedAdmin(): Promise<void> {
     );
 
     console.info(
-      `Seeded tenant ${tenant.code} and admin ${seedConfig.SEED_ADMIN_EMAIL.toLowerCase()}.`,
+      `Seeded platform administrator ${seedConfig.SEED_ADMIN_EMAIL.toLowerCase()}.`,
     );
   } finally {
     await mongoose.disconnect();
@@ -81,6 +70,6 @@ async function seedAdmin(): Promise<void> {
 }
 
 seedAdmin().catch((error: unknown) => {
-  console.error('Failed to seed school admin:', error);
+  console.error('Failed to seed platform administrator:', error);
   process.exitCode = 1;
 });

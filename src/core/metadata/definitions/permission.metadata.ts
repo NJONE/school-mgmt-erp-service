@@ -13,12 +13,6 @@ export const permissionMetadata = baseEntity({
       visibleInForm: false,
       importable: false,
     }),
-    field('tenantId', 'Tenant', 'reference', {
-      required: true,
-      readonly: true,
-      visibleInForm: false,
-      importable: false,
-    }),
     field('key', 'Permission Key', 'text', {
       required: true,
       unique: true,

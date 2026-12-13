@@ -4,17 +4,11 @@ export const userMetadata = baseEntity({
   entity: 'users',
   title: 'User',
   pluralTitle: 'Users',
-  description:
-    'User account identity, tenant placement, roles, and permissions.',
+  description: 'User account identity, roles, and permissions.',
   module: 'users',
+  scopes: { schoolScoped: true, branchScoped: true },
   fields: [
     field('id', 'User ID', 'readonly', {
-      required: true,
-      readonly: true,
-      visibleInForm: false,
-      importable: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       required: true,
       readonly: true,
       visibleInForm: false,
@@ -80,19 +74,15 @@ export const userMetadata = baseEntity({
         {
           title: 'Scope and Access',
           columns: 2,
-          fields: [
-            'tenantId',
-            'schoolId',
-            'branchId',
-            'roleKeys',
-            'permissions',
-          ].map((field) => ({ field })),
+          fields: ['schoolId', 'branchId', 'roleKeys', 'permissions'].map(
+            (field) => ({ field }),
+          ),
         },
       ],
     },
   ],
-  columns: ['email', 'displayName', 'tenantId', 'schoolId', 'status'],
-  filters: ['tenantId', 'schoolId', 'branchId', 'status'],
+  columns: ['email', 'displayName', 'schoolId', 'status'],
+  filters: ['schoolId', 'branchId', 'status'],
   searchFields: ['email', 'displayName'],
   displayField: 'displayName',
 });

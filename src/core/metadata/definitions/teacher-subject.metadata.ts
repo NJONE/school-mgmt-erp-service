@@ -2,7 +2,6 @@ import { field } from './helpers.js';
 import {
   definePhase6Entity,
   commonId,
-  tenantIdField,
   schoolField,
   branchField,
   academicSessionField,
@@ -16,7 +15,6 @@ export const teacherSubjectMetadata = definePhase6Entity(
   'academics',
   [
     commonId(),
-    tenantIdField(),
     schoolField(),
     branchField(),
     academicSessionField(),
@@ -28,5 +26,5 @@ export const teacherSubjectMetadata = definePhase6Entity(
     subjectField(),
     classField(),
   ],
-  ['teacherName', 'subjectName', 'className']
+  ['teacherName', 'subjectName', 'className'],
 );

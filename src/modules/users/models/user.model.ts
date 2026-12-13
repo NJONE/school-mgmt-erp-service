@@ -3,12 +3,6 @@ import { Schema, model, type InferSchemaType, type Model } from 'mongoose';
 
 const userSchema = new Schema(
   {
-    tenantId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Tenant',
-      default: null,
-      index: true,
-    },
     schoolId: {
       type: Schema.Types.ObjectId,
       ref: 'School',
@@ -53,10 +47,10 @@ const userSchema = new Schema(
 );
 
 userSchema.index(
-  { tenantId: 1, email: 1 },
+  { schoolId: 1, email: 1 },
   { unique: true, partialFilterExpression: { deletedAt: null } },
 );
-userSchema.index({ tenantId: 1, status: 1 });
+userSchema.index({ schoolId: 1, status: 1 });
 
 export type UserDocument = InferSchemaType<typeof userSchema>;
 export const UserModel =

@@ -5,12 +5,12 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { metadataModelRegistry } from '../../src/core/crud/metadata-model-registry.js';
-import { TenantModel } from '../../src/modules/tenants/models/tenant.model.js';
 import { UserModel } from '../../src/modules/users/models/user.model.js';
 
 let mongo: MongoMemoryServer;
-let tenantId: mongoose.Types.ObjectId;
-let secondTenantId: mongoose.Types.ObjectId;
+let schoolId: mongoose.Types.ObjectId;
+let secondSchoolId: mongoose.Types.ObjectId;
+let branchId: mongoose.Types.ObjectId;
 let accessToken: string;
 let refreshToken: string;
 
@@ -32,23 +32,27 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await mongoose.connection.db?.dropDatabase();
-  tenantId = (
-    await TenantModel.create({
-      name: 'Test Academy',
+  schoolId = new mongoose.Types.ObjectId();
+  secondSchoolId = new mongoose.Types.ObjectId();
+  branchId = new mongoose.Types.ObjectId();
+  await metadataModelRegistry.get('schools')!.collection.insertMany([
+    {
+      _id: schoolId,
       code: 'TEST',
-      status: 'active',
-    })
-  )._id;
-  secondTenantId = (
-    await TenantModel.create({
-      name: 'Other Academy',
+      name: 'Test Academy',
+      deletedAt: null,
+    },
+    {
+      _id: secondSchoolId,
       code: 'OTHER',
-      status: 'active',
-    })
-  )._id;
+      name: 'Other Academy',
+      deletedAt: null,
+    },
+  ]);
 
   await UserModel.create({
-    tenantId,
+    schoolId,
+    branchId,
     email: 'admin@test.edu',
     passwordHash: await bcrypt.hash('StrongPassword123!', 4),
     displayName: 'Test Administrator',
@@ -59,9 +63,12 @@ beforeEach(async () => {
       'students.read',
       'students.update',
       'students.delete',
+      'schools.read',
+      'branches.read',
+      'branches.create',
       'users.create',
     ],
-    roleKeys: ['TenantAdmin'],
+    roleKeys: ['SchoolAdmin'],
   });
 });
 
@@ -79,10 +86,8 @@ async function login(): Promise<void> {
   refreshToken = response.body.data.refreshToken;
 }
 
-describe('authentication and tenant-scoped CRUD', () => {
+describe('authentication and school-scoped CRUD', () => {
   it('creates and updates a class with a numeric display order', async () => {
-    const schoolId = new mongoose.Types.ObjectId('6b0c43b0eebfcd950d018050');
-    const branchId = new mongoose.Types.ObjectId('6b0c43b158fdb322240433c1');
     await UserModel.updateOne(
       { email: 'admin@test.edu' },
       {
@@ -133,15 +138,52 @@ describe('authentication and tenant-scoped CRUD', () => {
       name: 'Test Administrator',
       email: 'admin@test.edu',
       avatarUrl: 'https://example.test/admin.png',
-      roles: ['TenantAdmin'],
+      roles: ['SchoolAdmin'],
       permissions: [
         'students.create',
         'students.read',
         'students.update',
         'students.delete',
+        'schools.read',
+        'branches.read',
+        'branches.create',
         'users.create',
       ],
     });
+  });
+
+  it('keeps school and branch access within the authenticated school', async () => {
+    await login();
+
+    const schools = await request(app)
+      .get('/api/v1/entities/schools')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(schools.status).toBe(200);
+    expect(schools.body.data).toHaveLength(1);
+    expect(schools.body.data[0].id).toBe(schoolId.toString());
+
+    const created = await request(app)
+      .post('/api/v1/entities/branches')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        schoolId: secondSchoolId.toString(),
+        code: 'MAIN',
+        name: 'Main Campus',
+        phone: '+15550000000',
+        address: '1 School Road',
+        city: 'Test City',
+        country: 'US',
+        status: 'active',
+      });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    expect(created.body.data.schoolId).toBe(schoolId.toString());
+
+    const branches = await request(app)
+      .get('/api/v1/entities/branches')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(branches.status).toBe(200);
+    expect(branches.body.data).toHaveLength(1);
+    expect(branches.body.data[0].schoolId).toBe(schoolId.toString());
   });
 
   it('returns class subject reference ids and names for the UI table', async () => {
@@ -159,13 +201,11 @@ describe('authentication and tenant-scoped CRUD', () => {
     ] as const;
     for (const [entity, document] of references) {
       await metadataModelRegistry.get(entity)!.collection.insertOne({
-        tenantId,
         deletedAt: null,
         ...document,
       });
     }
     await metadataModelRegistry.get('classSubjects')!.collection.insertOne({
-      tenantId,
       schoolId,
       branchId,
       academicSessionId,
@@ -194,8 +234,6 @@ describe('authentication and tenant-scoped CRUD', () => {
     expect(response.status, JSON.stringify(response.body)).toBe(200);
     expect(response.body.data).toHaveLength(1);
     expect(response.body.data[0]).toMatchObject({
-      tenantId: tenantId.toString(),
-      tenantName: 'Test Academy',
       schoolId: schoolId.toString(),
       schoolName: 'Greenfield School',
       branchId: branchId.toString(),
@@ -237,7 +275,7 @@ describe('authentication and tenant-scoped CRUD', () => {
       .post('/api/v1/entities/students')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
-        tenantId: secondTenantId.toString(),
+        schoolId: secondSchoolId.toString(),
         admissionNumber: 'ADM-1001',
         firstName: 'Amina',
         lastName: 'Khan',
@@ -266,11 +304,11 @@ describe('authentication and tenant-scoped CRUD', () => {
     const updated = await request(app)
       .patch(`/api/v1/entities/students/${recordId}`)
       .set('Authorization', `Bearer ${accessToken}`)
-      .send({ remarks: 'Updated by tenant admin' });
+      .send({ remarks: 'Updated by school admin' });
     expect(updated.status, JSON.stringify(updated.body)).toBe(200);
 
     await UserModel.create({
-      tenantId: secondTenantId,
+      schoolId: secondSchoolId,
       email: 'other@test.edu',
       passwordHash: await bcrypt.hash('StrongPassword123!', 4),
       displayName: 'Other Administrator',
@@ -280,10 +318,10 @@ describe('authentication and tenant-scoped CRUD', () => {
     const otherLogin = await request(app)
       .post('/api/v1/auth/login')
       .send({ email: 'other@test.edu', password: 'StrongPassword123!' });
-    const crossTenant = await request(app)
+    const crossSchool = await request(app)
       .get(`/api/v1/entities/students/${recordId}`)
       .set('Authorization', `Bearer ${otherLogin.body.data.accessToken}`);
-    expect(crossTenant.status).toBe(404);
+    expect(crossSchool.status).toBe(404);
 
     const injection = await request(app)
       .get(

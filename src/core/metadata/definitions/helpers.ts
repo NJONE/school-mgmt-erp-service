@@ -28,7 +28,6 @@ export function field(
 }
 
 const referenceLookups = {
-  tenantId: ['tenants', 'name'],
   schoolId: ['schools', 'name'],
   branchId: ['branches', 'name'],
   academicSessionId: ['academicSessions', 'name'],
@@ -156,7 +155,7 @@ export function baseEntity(input: {
   scopes?: Partial<
     Pick<
       EntityMetadata,
-      'tenantScoped' | 'schoolScoped' | 'branchScoped' | 'academicSessionScoped'
+      'schoolScoped' | 'branchScoped' | 'academicSessionScoped'
     >
   >;
   fields: FieldMetadata[];
@@ -171,8 +170,7 @@ export function baseEntity(input: {
   const code = input.entity;
   const resolvedFields = resolveReferenceFields(code, input.fields);
   const scope = {
-    tenantScoped: true,
-    schoolScoped: false,
+    schoolScoped: true,
     branchScoped: false,
     academicSessionScoped: false,
     ...input.scopes,
@@ -191,7 +189,6 @@ export function baseEntity(input: {
     ),
     primaryKey: 'id',
     version: 1,
-    tenantScoped: scope.tenantScoped,
     schoolScoped: scope.schoolScoped,
     branchScoped: scope.branchScoped,
     academicSessionScoped: scope.academicSessionScoped,

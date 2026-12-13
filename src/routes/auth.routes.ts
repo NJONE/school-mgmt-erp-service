@@ -4,10 +4,11 @@ import { z } from 'zod';
 import type { AppConfig } from '../config/env.js';
 import { AuthenticationService } from '../core/authentication/auth-service.js';
 import { authenticationMiddleware } from '../core/authentication/authentication-middleware.js';
-import { tenantScopeMiddleware } from '../core/tenancy/tenant-scope-middleware.js';
+import { schoolScopeMiddleware } from '../core/scope/school-scope-middleware.js';
 import { AppError } from '../core/errors/app-error.js';
 import { UserModel } from '../modules/users/models/user.model.js';
 import { requirePermission } from '../core/authorization/permission-middleware.js';
+import { metadataModelRegistry } from '../core/crud/metadata-model-registry.js';
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
@@ -42,10 +43,6 @@ const createUserSchema = z.object({
   roleKeys: z.array(z.string().trim().min(1)).optional(),
   permissions: z.array(z.string().trim().min(1)).optional(),
   isPlatformAdmin: z.boolean().optional(),
-  tenantId: z
-    .string()
-    .regex(/^[0-9a-fA-F]{24}$/)
-    .optional(),
 });
 
 export function createAuthRouter(
@@ -102,7 +99,7 @@ export function createAuthRouter(
   router.post(
     '/logout',
     authenticate,
-    tenantScopeMiddleware,
+    schoolScopeMiddleware,
     async (request, response, next) => {
       try {
         const input = refreshSchema.partial().parse(request.body);
@@ -122,7 +119,7 @@ export function createAuthRouter(
   router.get(
     '/me',
     authenticate,
-    tenantScopeMiddleware,
+    schoolScopeMiddleware,
     (request, response) => {
       response.json({ success: true, data: request.identity });
     },
@@ -131,7 +128,7 @@ export function createAuthRouter(
   router.post(
     '/users',
     authenticate,
-    tenantScopeMiddleware,
+    schoolScopeMiddleware,
     requirePermission('users.create'),
     async (request, response, next) => {
       try {
@@ -142,14 +139,26 @@ export function createAuthRouter(
             403,
           );
         }
-        const tenantId = request.identity?.isPlatformAdmin
-          ? input.tenantId
-          : request.identity?.tenantId?.toString();
-        if (!tenantId && !input.isPlatformAdmin) {
-          throw new AppError('Tenant context is required', 403);
+        const schoolId = request.identity?.isPlatformAdmin
+          ? input.schoolId
+          : request.identity?.schoolId?.toString();
+        if (!schoolId && !input.isPlatformAdmin) {
+          throw new AppError('School context is required', 403);
         }
+        const branchId = input.isPlatformAdmin
+          ? undefined
+          : (request.identity?.branchId?.toString() ?? input.branchId);
+        const academicSessionId = input.isPlatformAdmin
+          ? undefined
+          : (request.identity?.academicSessionId?.toString() ??
+            input.academicSessionId);
+        await validateSchoolReferences(
+          schoolId ?? null,
+          branchId,
+          academicSessionId,
+        );
         const duplicate = await UserModel.exists({
-          tenantId: tenantId ?? null,
+          schoolId: schoolId ?? null,
           email: input.email.trim().toLowerCase(),
           deletedAt: null,
         });
@@ -157,11 +166,9 @@ export function createAuthRouter(
           throw new AppError('A user with this email already exists', 409);
 
         const user = await UserModel.create({
-          tenantId: tenantId ?? null,
-          schoolId: request.identity?.schoolId ?? input.schoolId,
-          branchId: request.identity?.branchId ?? input.branchId,
-          academicSessionId:
-            request.identity?.academicSessionId ?? input.academicSessionId,
+          schoolId: schoolId ?? null,
+          branchId: branchId ?? null,
+          academicSessionId: academicSessionId ?? null,
           isPlatformAdmin: request.identity?.isPlatformAdmin
             ? (input.isPlatformAdmin ?? false)
             : false,
@@ -215,4 +222,44 @@ export function createAuthRouter(
   );
 
   return router;
+}
+
+async function validateSchoolReferences(
+  schoolId: string | null,
+  branchId?: string,
+  academicSessionId?: string,
+): Promise<void> {
+  if (branchId) {
+    if (!schoolId) {
+      throw new AppError('A branch user must belong to a school', 400);
+    }
+    const branchModel = metadataModelRegistry.get('branches');
+    if (
+      !branchModel ||
+      !(await branchModel.exists({ _id: branchId, schoolId, deletedAt: null }))
+    ) {
+      throw new AppError('Branch does not belong to this school', 400);
+    }
+  }
+
+  if (academicSessionId) {
+    if (!schoolId) {
+      throw new AppError('An academic session requires a school', 400);
+    }
+    const academicSessionModel = metadataModelRegistry.get('academicSessions');
+    if (
+      !academicSessionModel ||
+      !(await academicSessionModel.exists({
+        _id: academicSessionId,
+        schoolId,
+        ...(branchId ? { branchId } : {}),
+        deletedAt: null,
+      }))
+    ) {
+      throw new AppError(
+        'Academic session does not belong to this school and branch',
+        400,
+      );
+    }
+  }
 }

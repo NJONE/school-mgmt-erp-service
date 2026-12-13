@@ -29,7 +29,6 @@ export class MetadataModelRegistry {
     }
 
     const definition: SchemaDefinition = {
-      tenantId: { type: Schema.Types.ObjectId, index: true, default: null },
       schoolId: { type: Schema.Types.ObjectId, index: true, default: null },
       branchId: { type: Schema.Types.ObjectId, index: true, default: null },
       academicSessionId: {
@@ -44,7 +43,6 @@ export class MetadataModelRegistry {
       if (
         [
           'id',
-          'tenantId',
           'schoolId',
           'branchId',
           'academicSessionId',
@@ -67,14 +65,14 @@ export class MetadataModelRegistry {
       const uniqueKeys = metadata.fields
         .filter((field) => field.unique)
         .map((field) => field.key);
-      const compoundIndex: Record<string, 1> = { tenantId: 1 };
+      const compoundIndex: Record<string, 1> = { schoolId: 1 };
       for (const key of uniqueKeys) compoundIndex[key] = 1;
       schema.index(compoundIndex, {
         unique: true,
         partialFilterExpression: { deletedAt: null },
       });
     }
-    schema.index({ tenantId: 1, schoolId: 1, branchId: 1, deletedAt: 1 });
+    schema.index({ schoolId: 1, branchId: 1, deletedAt: 1 });
 
     const model = mongoose.model<Record<string, unknown>>(modelName, schema);
     this.models.set(entityCode, model);

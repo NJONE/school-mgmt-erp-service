@@ -5,7 +5,7 @@
 This repository contains the Node.js API only. The first implementation slice
 provides an Express application, MongoDB connection lifecycle, validated
 environment configuration, structured logging, health/readiness endpoints, and
-a metadata registry. Authentication, tenant context, CRUD persistence, and
+a metadata registry. Authentication, school context, CRUD persistence, and
 business workflows are intentionally not exposed until their authorization and
 database constraints are implemented.
 
@@ -27,8 +27,8 @@ metadata or collection names.
 
 The UI metadata endpoints expose definitions and layouts only. They are not a
 generic database access mechanism. Entity persistence must be implemented
-separately with explicit Mongoose schemas and authenticated tenant/school/
-branch scope.
+separately with explicit Mongoose schemas and authenticated school/branch
+scope.
 
 ## Initial modules
 

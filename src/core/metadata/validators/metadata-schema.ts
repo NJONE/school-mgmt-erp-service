@@ -128,7 +128,6 @@ export const entityMetadataSchema = z
     collectionName: z.string().regex(/^[a-z][a-z0-9_]*$/),
     primaryKey: z.string().min(1),
     version: z.number().int().positive(),
-    tenantScoped: z.boolean(),
     schoolScoped: z.boolean(),
     branchScoped: z.boolean(),
     academicSessionScoped: z.boolean(),

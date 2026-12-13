@@ -4,18 +4,11 @@ export const schoolMetadata = baseEntity({
   entity: 'schools',
   title: 'School',
   pluralTitle: 'Schools',
-  description:
-    'Tenant school profile, identity, contact, and operational status.',
+  description: 'School profile, identity, contact, and operational status.',
   module: 'schools',
   scopes: { schoolScoped: false, branchScoped: false },
   fields: [
     field('id', 'School ID', 'readonly', {
-      required: true,
-      readonly: true,
-      visibleInForm: false,
-      importable: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       required: true,
       readonly: true,
       visibleInForm: false,

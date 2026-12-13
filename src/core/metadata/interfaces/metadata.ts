@@ -131,7 +131,6 @@ export interface EntityPermissionMetadata {
 }
 
 export interface EntityScopeMetadata {
-  tenant: boolean;
   school: boolean;
   branch: boolean;
   academicSession: boolean;
@@ -225,7 +224,6 @@ export interface EntityMetadata {
   collectionName: string;
   primaryKey: string;
   version: number;
-  tenantScoped: boolean;
   schoolScoped: boolean;
   branchScoped: boolean;
   academicSessionScoped: boolean;

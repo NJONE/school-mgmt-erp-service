@@ -3,9 +3,9 @@ import { Schema, model, type InferSchemaType, type Model } from 'mongoose';
 
 const permissionSchema = new Schema(
   {
-    tenantId: {
+    schoolId: {
       type: Schema.Types.ObjectId,
-      ref: 'Tenant',
+      ref: 'School',
       default: null,
       index: true,
     },
@@ -24,7 +24,7 @@ const permissionSchema = new Schema(
 );
 
 permissionSchema.index(
-  { tenantId: 1, key: 1 },
+  { schoolId: 1, key: 1 },
   { unique: true, partialFilterExpression: { deletedAt: null } },
 );
 

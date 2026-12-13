@@ -3,9 +3,9 @@ import { Schema, model, type InferSchemaType, type Model } from 'mongoose';
 
 const roleSchema = new Schema(
   {
-    tenantId: {
+    schoolId: {
       type: Schema.Types.ObjectId,
-      ref: 'Tenant',
+      ref: 'School',
       default: null,
       index: true,
     },
@@ -19,7 +19,7 @@ const roleSchema = new Schema(
 );
 
 roleSchema.index(
-  { tenantId: 1, key: 1 },
+  { schoolId: 1, key: 1 },
   { unique: true, partialFilterExpression: { deletedAt: null } },
 );
 

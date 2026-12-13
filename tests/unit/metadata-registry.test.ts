@@ -95,8 +95,6 @@ describe('MetadataRegistryService', () => {
 
     expect(columns).toEqual(
       expect.arrayContaining([
-        'tenantId',
-        'tenantName',
         'schoolId',
         'schoolName',
         'branchId',
@@ -110,7 +108,6 @@ describe('MetadataRegistryService', () => {
       ]),
     );
     for (const fieldKey of [
-      'tenantName',
       'schoolName',
       'branchName',
       'academicSessionName',

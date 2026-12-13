@@ -10,15 +10,6 @@ export function commonId() {
   });
 }
 
-export function tenantIdField() {
-  return field('tenantId', 'Tenant', 'reference', {
-    readonly: true,
-    visibleInForm: false,
-    filterable: true,
-    lookup: { entity: 'tenants', valueField: 'id', labelField: 'name' },
-  });
-}
-
 export function schoolField() {
   return field('schoolId', 'School', 'reference', {
     required: true,
@@ -102,7 +93,7 @@ export function definePhase6Entity(
     entity,
     title,
     pluralTitle: `${title}s`,
-    description: `${title} records scoped to tenant, school, branch, and academic session where applicable.`,
+    description: `${title} records scoped to school, branch, and academic session where applicable.`,
     module,
     scopes: {
       schoolScoped: true,
@@ -120,9 +111,8 @@ export function definePhase6Entity(
             fields: fields
               .filter(
                 (item) =>
-                  !['id', 'tenantId', 'createdAt', 'updatedAt'].includes(
-                    item.key,
-                  ) && item.visibleInForm !== false,
+                  !['id', 'createdAt', 'updatedAt'].includes(item.key) &&
+                  item.visibleInForm !== false,
               )
               .map((item) => ({ field: item.key })),
           },

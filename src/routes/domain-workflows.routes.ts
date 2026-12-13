@@ -7,7 +7,8 @@ import { GenericCrudService } from '../core/crud/generic-crud.service.js';
 import { metadataModelRegistry } from '../core/crud/metadata-model-registry.js';
 import { AppError } from '../core/errors/app-error.js';
 import { metadataRegistry } from '../core/metadata/registry/index.js';
-import { tenantScopeMiddleware } from '../core/tenancy/tenant-scope-middleware.js';
+import { schoolScopeMiddleware } from '../core/scope/school-scope-middleware.js';
+import { scopeFilter } from '../core/scope/scope-filter.js';
 
 const promotionSchema = z.object({
   studentId: z.string().regex(/^[0-9a-fA-F]{24}$/),
@@ -52,7 +53,7 @@ export function createDomainWorkflowRouter(
   const router = Router();
   const authenticate = authenticationMiddleware(config);
   const crud = new GenericCrudService();
-  router.use(authenticate, tenantScopeMiddleware);
+  router.use(authenticate, schoolScopeMiddleware);
 
   router.post(
     '/student-promotions',
@@ -65,15 +66,13 @@ export function createDomainWorkflowRouter(
           throw new AppError('Students metadata is unavailable', 500);
         const model = metadataModelRegistry.get('students');
         if (!model) throw new AppError('Students model is unavailable', 500);
-        const context = request.tenantContext!;
-        if (!context.tenantId)
-          throw new AppError('Tenant context is required', 403);
+        const context = request.schoolContext!;
 
         const student = await model
           .findOneAndUpdate(
             {
               _id: input.studentId,
-              tenantId: context.tenantId,
+              ...scopeFilter(context, metadata),
               deletedAt: null,
             },
             {
@@ -108,7 +107,7 @@ export function createDomainWorkflowRouter(
         if (!metadata)
           throw new AppError('Attendance metadata is unavailable', 500);
         const academicSessionId =
-          request.tenantContext?.academicSessionId?.toString();
+          request.schoolContext?.academicSessionId?.toString();
         const records = await Promise.all(
           input.records.map((record) =>
             crud.create(
@@ -118,7 +117,7 @@ export function createDomainWorkflowRouter(
                 date: input.date,
                 ...(academicSessionId ? { academicSessionId } : {}),
               },
-              request.tenantContext!,
+              request.schoolContext!,
             ),
           ),
         );
@@ -143,12 +142,13 @@ export function createDomainWorkflowRouter(
         const results = metadataModelRegistry.get('results');
         if (!examination || !results)
           throw new AppError('Examination models are unavailable', 500);
-        const context = request.tenantContext!;
-        if (!context.tenantId)
-          throw new AppError('Tenant context is required', 403);
+        const context = request.schoolContext!;
+        const metadata = metadataRegistry.getByEntityCode('examinations');
+        if (!metadata)
+          throw new AppError('Examination metadata is unavailable', 500);
         const filter = {
           _id: request.params.id,
-          tenantId: context.tenantId,
+          ...scopeFilter(context, metadata),
           deletedAt: null,
         };
         const published = await examination
@@ -159,10 +159,13 @@ export function createDomainWorkflowRouter(
           )
           .lean();
         if (!published) throw new AppError('Examination not found', 404);
+        const resultsMetadata = metadataRegistry.getByEntityCode('results');
+        if (!resultsMetadata)
+          throw new AppError('Results metadata is unavailable', 500);
         await results.updateMany(
           {
             examId: request.params.id,
-            tenantId: context.tenantId,
+            ...scopeFilter(context, resultsMetadata),
             deletedAt: null,
           },
           { $set: { status: 'published' } },
@@ -190,7 +193,7 @@ export function createDomainWorkflowRouter(
         const payment = await crud.create(
           metadata,
           input as Record<string, unknown>,
-          request.tenantContext!,
+          request.schoolContext!,
         );
         response.status(201).json({
           success: true,
@@ -212,14 +215,15 @@ export function createDomainWorkflowRouter(
         const entries = metadataModelRegistry.get('payrollEntries');
         if (!payroll || !entries)
           throw new AppError('Payroll models are unavailable', 500);
-        const context = request.tenantContext!;
-        if (!context.tenantId)
-          throw new AppError('Tenant context is required', 403);
+        const context = request.schoolContext!;
+        const metadata = metadataRegistry.getByEntityCode('payrollRuns');
+        if (!metadata)
+          throw new AppError('Payroll metadata is unavailable', 500);
         const run = await payroll
           .findOneAndUpdate(
             {
               _id: request.params.id,
-              tenantId: context.tenantId,
+              ...scopeFilter(context, metadata),
               deletedAt: null,
             },
             { $set: { status: 'processing' } },
@@ -227,10 +231,14 @@ export function createDomainWorkflowRouter(
           )
           .lean();
         if (!run) throw new AppError('Payroll run not found', 404);
+        const entriesMetadata =
+          metadataRegistry.getByEntityCode('payrollEntries');
+        if (!entriesMetadata)
+          throw new AppError('Payroll entry metadata is unavailable', 500);
         await entries.updateMany(
           {
             payrollRunId: request.params.id,
-            tenantId: context.tenantId,
+            ...scopeFilter(context, entriesMetadata),
             deletedAt: null,
           },
           { $set: { status: 'completed' } },
@@ -238,7 +246,7 @@ export function createDomainWorkflowRouter(
         await payroll.updateOne(
           {
             _id: request.params.id,
-            tenantId: context.tenantId,
+            ...scopeFilter(context, metadata),
             deletedAt: null,
           },
           { $set: { status: 'completed' } },
@@ -272,7 +280,7 @@ export function createDomainWorkflowRouter(
         const notification = await crud.create(
           metadata,
           { ...input, status: 'queued' },
-          request.tenantContext!,
+          request.schoolContext!,
         );
         response.status(201).json({
           success: true,
@@ -304,7 +312,7 @@ export function createDomainWorkflowRouter(
         const job = await crud.create(
           metadata,
           { ...input, status: 'queued' },
-          request.tenantContext!,
+          request.schoolContext!,
         );
         response.status(201).json({
           success: true,

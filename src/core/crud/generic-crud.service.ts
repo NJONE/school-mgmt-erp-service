@@ -2,7 +2,8 @@ import type { FilterQuery, Model } from 'mongoose';
 import type { Types } from 'mongoose';
 import type { EntityMetadata } from '../metadata/interfaces/metadata.js';
 import { AppError } from '../errors/app-error.js';
-import type { TenantContext } from '../tenancy/tenant-context.js';
+import type { SchoolContext } from '../scope/school-context.js';
+import { scopeFilter } from '../scope/scope-filter.js';
 import { escapeRegex } from '../utilities/escape-regex.js';
 import { parseListQuery } from './query-parser.js';
 import { metadataModelRegistry } from './metadata-model-registry.js';
@@ -11,7 +12,7 @@ export class GenericCrudService {
   async create(
     metadata: EntityMetadata,
     payload: Record<string, unknown>,
-    context: TenantContext,
+    context: SchoolContext,
   ): Promise<Record<string, unknown>> {
     const model = this.requireModel(metadata.entityCode);
     const data = this.allowlistedPayload(
@@ -19,8 +20,8 @@ export class GenericCrudService {
       payload,
       context.isPlatformAdmin,
     );
-    this.stripScopeAndIdentityFields(data);
-    const scoped = this.applyScopeToCreate(data, context);
+    this.stripScopeAndIdentityFields(data, context.isPlatformAdmin);
+    const scoped = this.applyScopeToCreate(metadata, data, context);
     const document = await model.create(scoped);
     return this.enrichReferences(metadata, this.serialize(document));
   }
@@ -28,14 +29,14 @@ export class GenericCrudService {
   async getById(
     metadata: EntityMetadata,
     id: string,
-    context: TenantContext,
+    context: SchoolContext,
   ): Promise<Record<string, unknown> | null> {
     const model = this.requireModel(metadata.entityCode);
     const document = await model
       .findOne({
         _id: id,
         deletedAt: null,
-        ...this.scopeFilter(context, metadata),
+        ...scopeFilter(context, metadata),
       })
       .lean();
     return document
@@ -46,7 +47,7 @@ export class GenericCrudService {
   async list(
     metadata: EntityMetadata,
     query: Record<string, unknown>,
-    context: TenantContext,
+    context: SchoolContext,
   ): Promise<{
     data: Record<string, unknown>[];
     meta: Record<string, number>;
@@ -55,7 +56,7 @@ export class GenericCrudService {
     const parsed = parseListQuery(query, metadata);
     const filter: FilterQuery<Record<string, unknown>> = {
       deletedAt: null,
-      ...this.scopeFilter(context, metadata),
+      ...scopeFilter(context, metadata),
       ...parsed.filters,
     };
     if (parsed.search && metadata.searchFields.length > 0) {
@@ -98,7 +99,7 @@ export class GenericCrudService {
     metadata: EntityMetadata,
     id: string,
     payload: Record<string, unknown>,
-    context: TenantContext,
+    context: SchoolContext,
   ): Promise<Record<string, unknown> | null> {
     const model = this.requireModel(metadata.entityCode);
     const data = this.allowlistedPayload(
@@ -106,10 +107,10 @@ export class GenericCrudService {
       payload,
       context.isPlatformAdmin,
     );
-    this.stripScopeAndIdentityFields(data);
+    this.stripScopeAndIdentityFields(data, context.isPlatformAdmin);
     const document = await model
       .findOneAndUpdate(
-        { _id: id, deletedAt: null, ...this.scopeFilter(context, metadata) },
+        { _id: id, deletedAt: null, ...scopeFilter(context, metadata) },
         { $set: data },
         { new: true, runValidators: true },
       )
@@ -122,11 +123,11 @@ export class GenericCrudService {
   async softDelete(
     metadata: EntityMetadata,
     id: string,
-    context: TenantContext,
+    context: SchoolContext,
   ): Promise<boolean> {
     const model = this.requireModel(metadata.entityCode);
     const result = await model.updateOne(
-      { _id: id, deletedAt: null, ...this.scopeFilter(context, metadata) },
+      { _id: id, deletedAt: null, ...scopeFilter(context, metadata) },
       { $set: { deletedAt: new Date() } },
     );
     return result.modifiedCount === 1;
@@ -135,13 +136,13 @@ export class GenericCrudService {
   async count(
     metadata: EntityMetadata,
     query: Record<string, unknown>,
-    context: TenantContext,
+    context: SchoolContext,
   ): Promise<number> {
     const model = this.requireModel(metadata.entityCode);
     const parsed = parseListQuery(query, metadata);
     return model.countDocuments({
       deletedAt: null,
-      ...this.scopeFilter(context, metadata),
+      ...scopeFilter(context, metadata),
       ...parsed.filters,
     });
   }
@@ -161,8 +162,7 @@ export class GenericCrudService {
       metadata.fields
         .filter(
           (field) =>
-            (!field.readonly ||
-              (isPlatformAdmin && field.key === 'tenantId')) &&
+            (!field.readonly || isPlatformAdmin) &&
             !field.hidden &&
             !field.sensitive &&
             field.key !== 'id',
@@ -171,13 +171,8 @@ export class GenericCrudService {
     );
     const data: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(payload)) {
-      if (isPlatformAdmin && key === 'tenantId') {
-        data[key] = value;
-        continue;
-      }
       if (
         [
-          'tenantId',
           'schoolId',
           'branchId',
           'academicSessionId',
@@ -186,6 +181,7 @@ export class GenericCrudService {
           'updatedAt',
         ].includes(key)
       ) {
+        if (isPlatformAdmin && allowed.has(key)) data[key] = value;
         continue;
       }
       const field = metadata.fields.find((candidate) => candidate.key === key);
@@ -209,51 +205,48 @@ export class GenericCrudService {
     return data;
   }
 
-  private stripScopeAndIdentityFields(data: Record<string, unknown>): void {
-    delete data.schoolId;
-    delete data.branchId;
-    delete data.academicSessionId;
+  private stripScopeAndIdentityFields(
+    data: Record<string, unknown>,
+    isPlatformAdmin: boolean,
+  ): void {
+    if (!isPlatformAdmin) {
+      delete data.schoolId;
+      delete data.branchId;
+      delete data.academicSessionId;
+    }
     delete data.id;
     delete data.createdAt;
     delete data.updatedAt;
   }
 
   private applyScopeToCreate(
+    metadata: EntityMetadata,
     data: Record<string, unknown>,
-    context: TenantContext,
+    context: SchoolContext,
   ): Record<string, unknown> {
     if (!context.isPlatformAdmin) {
-      if (!context.tenantId)
-        throw new AppError('Tenant context is required', 403);
-      data.tenantId = context.tenantId;
-    } else if (!data.tenantId) {
-      throw new AppError('Platform administrators must specify tenantId', 400);
+      if (!context.schoolId)
+        throw new AppError('School context is required', 403);
+      if (metadata.entityCode === 'schools') {
+        throw new AppError(
+          'Only platform administrators may create schools',
+          403,
+        );
+      }
+    } else if (
+      metadata.schoolScoped &&
+      metadata.entityCode !== 'schools' &&
+      !data.schoolId &&
+      !context.schoolId
+    ) {
+      throw new AppError('Platform administrators must specify schoolId', 400);
     }
+    if (metadata.entityCode === 'schools') return data;
     if (context.schoolId) data.schoolId = context.schoolId;
     if (context.branchId) data.branchId = context.branchId;
     if (context.academicSessionId)
       data.academicSessionId = context.academicSessionId;
     return data;
-  }
-
-  private scopeFilter(
-    context: TenantContext,
-    metadata: EntityMetadata,
-  ): FilterQuery<Record<string, unknown>> {
-    if (context.isPlatformAdmin) return {};
-    if (!context.tenantId)
-      throw new AppError('Tenant context is required', 403);
-    const filter: FilterQuery<Record<string, unknown>> = {
-      tenantId: context.tenantId,
-    };
-    if (metadata.schoolScoped && context.schoolId)
-      filter.schoolId = context.schoolId;
-    if (metadata.branchScoped && context.branchId)
-      filter.branchId = context.branchId;
-    if (metadata.academicSessionScoped && context.academicSessionId) {
-      filter.academicSessionId = context.academicSessionId;
-    }
-    return filter;
   }
 
   private serialize(

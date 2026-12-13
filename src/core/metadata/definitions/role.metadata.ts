@@ -4,16 +4,10 @@ export const roleMetadata = baseEntity({
   entity: 'roles',
   title: 'Role',
   pluralTitle: 'Roles',
-  description: 'Named tenant or system role containing resource permissions.',
+  description: 'Named school or system role containing resource permissions.',
   module: 'roles',
   fields: [
     field('id', 'Role ID', 'readonly', {
-      required: true,
-      readonly: true,
-      visibleInForm: false,
-      importable: false,
-    }),
-    field('tenantId', 'Tenant', 'reference', {
       required: true,
       readonly: true,
       visibleInForm: false,

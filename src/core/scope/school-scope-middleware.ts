@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 
-export const tenantScopeMiddleware: RequestHandler = (
+export const schoolScopeMiddleware: RequestHandler = (
   request,
   _response,
   next,
@@ -10,8 +10,7 @@ export const tenantScopeMiddleware: RequestHandler = (
     return;
   }
 
-  request.tenantContext = {
-    tenantId: request.identity.tenantId,
+  request.schoolContext = {
     schoolId: request.identity.schoolId,
     branchId: request.identity.branchId,
     academicSessionId: request.identity.academicSessionId,

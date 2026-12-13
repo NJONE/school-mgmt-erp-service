@@ -1,9 +1,4 @@
 {
-  "tenant": {
-    "name": "Greenwood International School",
-    "code": "GREENWOOD",
-    "status": "active"
-  },
   "school": {
     "code": "GW-PRIMARY",
     "name": "Greenwood Primary & Secondary School",

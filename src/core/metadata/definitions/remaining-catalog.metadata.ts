@@ -33,12 +33,6 @@ const entries: CatalogEntry[] = [
     transaction: true,
   },
   {
-    entity: 'tenantSettings',
-    title: 'Tenant Setting',
-    module: 'subscriptions',
-  },
-  { entity: 'tenantDomains', title: 'Tenant Domain', module: 'tenants' },
-  {
     entity: 'schoolSettings',
     title: 'School Setting',
     module: 'schools',
@@ -145,12 +139,6 @@ export const remainingCatalogMetadata: EntityMetadata[] = entries.map((entry) =>
     },
     fields: [
       field('id', `${entry.title} ID`, 'readonly', {
-        required: true,
-        readonly: true,
-        visibleInForm: false,
-        importable: false,
-      }),
-      field('tenantId', 'Tenant', 'reference', {
         required: true,
         readonly: true,
         visibleInForm: false,
