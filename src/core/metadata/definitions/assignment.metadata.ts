@@ -42,4 +42,5 @@ export const assignmentMetadata = definePhase6Entity(
       filterable: true,
     }),
   ],
+  ['title', 'className', 'sectionName', 'subjectName'],  
 );

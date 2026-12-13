@@ -61,7 +61,10 @@ export const sectionMetadata = baseEntity({
       defaultValue: 40,
     }),
     field('roomNumber', 'Room Number', 'text', { maxLength: 30 }),
-    field('classTeacherId', 'Class Teacher', 'reference'),
+    field('classTeacherId', 'Class Teacher', 'reference', {
+      lookup: { entity: 'staff', valueField: 'id', labelField: 'firstName' },
+      filterable: true,
+    }),
     field('status', 'Status', 'select', {
       required: true,
       defaultValue: 'active',
@@ -110,8 +113,8 @@ export const sectionMetadata = baseEntity({
       ],
     },
   ],
-  columns: ['name', 'code', 'classId', 'branchId', 'capacity', 'status'],
-  filters: ['academicSessionId', 'branchId', 'classId', 'status'],
+  columns: ['name', 'code', 'className', 'branchName', 'capacity', 'status'],
+  filters: ['academicSessionName', 'branchName', 'className', 'status'],
   searchFields: ['name', 'code', 'roomNumber'],
   displayField: 'name',
 });

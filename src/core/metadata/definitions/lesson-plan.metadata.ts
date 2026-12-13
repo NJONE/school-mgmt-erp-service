@@ -35,6 +35,7 @@ export const lessonPlanMetadata = definePhase6Entity(
     field('teacherId', 'Teacher', 'reference', {
       required: true,
       filterable: true,
+      lookup: { entity: 'staff', valueField: 'id', labelField: 'firstName' },
     }),
     field('planDate', 'Plan Date', 'date', {
       required: true,
