@@ -91,6 +91,11 @@ const contextualReferenceLookups = {
   'incomeTransactions.categoryId': ['incomeCategories', 'name'],
 } as const satisfies Record<string, readonly [string, string]>;
 
+const referenceLookupFilters = {
+  classTeacherId: { designation: 'Teacher' },
+  teacherId: { designation: 'Teacher' },
+} as const;
+
 export function referenceNameField(key: string, label: string): FieldMetadata {
   return field(key, label, 'readonly', {
     readonly: true,
@@ -130,9 +135,17 @@ export function resolveReferenceFields(
             labelField: lookupDefinition[1],
           }
         : undefined);
+    const fieldFilters =
+      referenceLookupFilters[
+        originalField.key as keyof typeof referenceLookupFilters
+      ];
+    const resolvedLookup =
+      lookup && fieldFilters
+        ? { ...lookup, filters: { ...lookup.filters, ...fieldFilters } }
+        : lookup;
     resolved.push({
       ...originalField,
-      ...(lookup ? { lookup } : {}),
+      ...(resolvedLookup ? { lookup: resolvedLookup } : {}),
     });
 
     const nameKey = referenceNameKey(originalField.key);

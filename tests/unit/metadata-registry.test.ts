@@ -87,6 +87,22 @@ describe('MetadataRegistryService', () => {
     }
   });
 
+  it('limits teacher lookups to staff designated as teachers', () => {
+    const teacherReferences = initialEntityMetadata.flatMap((metadata) =>
+      metadata.fields.filter(
+        ({ key }) => key === 'teacherId' || key === 'classTeacherId',
+      ),
+    );
+
+    expect(teacherReferences.length).toBeGreaterThan(0);
+    for (const field of teacherReferences) {
+      expect(field.lookup).toMatchObject({
+        entity: 'staff',
+        filters: { designation: 'Teacher' },
+      });
+    }
+  });
+
   it('exposes class subject reference ids and names in table metadata', () => {
     const metadata = initialEntityMetadata.find(
       ({ entityCode }) => entityCode === 'classSubjects',
